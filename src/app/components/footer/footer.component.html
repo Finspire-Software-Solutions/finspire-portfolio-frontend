@@ -1,0 +1,151 @@
+<footer class="footer">
+  <!-- Background Particles/Glow Effects -->
+  <div class="footer-glow cosmic-glow"></div>
+  <div class="footer-particles">
+    <div class="particle p-1"></div>
+    <div class="particle p-2"></div>
+    <div class="particle p-3"></div>
+  </div>
+
+  <div class="container">
+    <div class="footer-grid">
+      <!-- Company Information Column -->
+      <div class="footer-col company-info">
+        <img src="assets/finspire3.png" alt="Finspire Logo" class="footer-logo"/>
+        <p class="company-desc">
+          Engineering digital products that scale. We build premium custom software, cloud architectures, and SaaS applications for high-growth enterprises.
+        </p>
+        <div class="contact-list">
+          <div class="contact-item">
+            <i class="fas fa-envelope"></i>
+            <a href="mailto:contact.finspire@gmail.com">contact.finspire@gmail.com</a>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-phone"></i>
+            <div>
+              <p>+94 77 042 7773</p>
+              <p>+94 76 324 4160</p>
+            </div>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Kilinochchi, Northern Province, Sri Lanka</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Services Quick Links -->
+      <div class="footer-col">
+        <h4 class="footer-col-title">Services</h4>
+        <ul class="footer-links">
+          <li><a routerLink="/services" fragment="software-development">Software Development</a></li>
+          <li><a routerLink="/services" fragment="saas-platforms">SaaS Platforms</a></li>
+          <li><a routerLink="/services" fragment="cloud-infrastructure">Cloud Infrastructure</a></li>
+          <li><a routerLink="/services" fragment="api-integrations">API Integrations</a></li>
+          <li><a routerLink="/services" fragment="automation-systems">Automation Systems</a></li>
+          <li><a routerLink="/services" fragment="ecommerce-solutions">E-Commerce Solutions</a></li>
+        </ul>
+      </div>
+
+      <!-- Quick Nav Links -->
+      <div class="footer-col">
+        <h4 class="footer-col-title">Company</h4>
+        <ul class="footer-links">
+          <li><a routerLink="/">Home</a></li>
+          <li><a routerLink="/services">Services</a></li>
+          <li><a routerLink="/works">Our Works</a></li>
+          <li><a routerLink="/about-us">About Us</a></li>
+          <li><a routerLink="/blog">Blog</a></li>
+          <li><a routerLink="/contact-us">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <!-- Socials & Newsletter Column -->
+      <div class="footer-col newsletter-col">
+        <h4 class="footer-col-title">Connect</h4>
+        <p class="newsletter-text">Follow our journey and stay updated with the latest in technology.</p>
+        
+        <div class="social-links">
+          <a href="https://www.linkedin.com/company/finspiresoftwaresolution" target="_blank" class="social-link linkedin" aria-label="LinkedIn">
+            <i class="fab fa-linkedin-in"></i>
+          </a>
+          <a href="https://www.facebook.com/share/1LaM55SZjo/" target="_blank" class="social-link facebook" aria-label="Facebook">
+            <i class="fab fa-facebook-f"></i>
+          </a>
+          <a href="https://www.instagram.com/fins_pire?igsh=Y3p0eHR2MDAzNjlj" target="_blank" class="social-link instagram" aria-label="Instagram">
+            <i class="fab fa-instagram"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gradient Divider -->
+    <div class="footer-divider-gradient"></div>
+
+    <!-- Legal Bottom Bar -->
+    <div class="footer-bottom">
+      <p class="copyright">Copyright © 2026 Finspire. All rights reserved.</p>
+      <div class="legal-links">
+        <a href="#" (click)="openModal('privacy', $event)">Privacy Policy</a>
+        <a href="#" (click)="openModal('terms', $event)">Terms of Use</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legal Popups/Modals -->
+  <div class="legal-modal-overlay" *ngIf="activeModal !== null" (click)="closeModal()">
+    <div class="legal-modal-container glass-card" (click)="$event.stopPropagation()">
+      <button class="modal-close-btn" (click)="closeModal()" aria-label="Close">
+        <i class="fas fa-times"></i>
+      </button>
+
+      <!-- Privacy Policy Content -->
+      <div class="modal-content" *ngIf="activeModal === 'privacy'">
+        <div class="modal-header">
+          <h2 class="modal-title">Privacy Policy</h2>
+          <span class="modal-date">Last Updated: October 2024</span>
+        </div>
+        <div class="modal-body">
+          <h3>1. Information We Collect</h3>
+          <p>We collect information that you provide directly to us, such as when you request a consultation, subscribe to our newsletter, or contact us for support. This may include your name, email address, phone number, and any other information you choose to provide.</p>
+
+          <h3>2. How We Use Your Information</h3>
+          <p>We use the information we collect to deliver, maintain, and improve our services, communicate with you, and personalize your experience. We do not sell your personal information to third parties.</p>
+
+          <h3>3. Data Security</h3>
+          <p>We implement industry-standard security measures to protect your personal information from unauthorized access, alteration, disclosure, or destruction. However, no method of transmission over the Internet is 100% secure.</p>
+
+          <h3>4. Cookies and Tracking</h3>
+          <p>We use cookies and similar tracking technologies to track activity on our website and hold certain information. You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent.</p>
+          
+          <h3>5. Contact Us</h3>
+          <p>If you have any questions about this Privacy Policy, please contact us at contact.finspire@gmail.com.</p>
+        </div>
+      </div>
+
+      <!-- Terms of Use Content -->
+      <div class="modal-content" *ngIf="activeModal === 'terms'">
+        <div class="modal-header">
+          <h2 class="modal-title">Terms of Use</h2>
+          <span class="modal-date">Last Updated: October 2024</span>
+        </div>
+        <div class="modal-body">
+          <h3>1. Acceptance of Terms</h3>
+          <p>By accessing and using Finspire's website and services, you agree to comply with and be bound by these Terms of Use. If you do not agree with any part of these terms, you may not use our services.</p>
+
+          <h3>2. Intellectual Property</h3>
+          <p>All content on this website, including text, graphics, logos, images, and software, is the property of Finspire or its content suppliers and is protected by intellectual property laws.</p>
+
+          <h3>3. Use of Services</h3>
+          <p>You agree to use our services only for lawful purposes and in accordance with these Terms. You are prohibited from violating or attempting to violate the security of the website or services.</p>
+
+          <h3>4. Limitation of Liability</h3>
+          <p>Finspire shall not be liable for any indirect, incidental, special, consequential, or punitive damages resulting from your access to or use of, or inability to access or use, the services.</p>
+
+          <h3>5. Changes to Terms</h3>
+          <p>We reserve the right to modify these Terms of Use at any time. We will notify users of any changes by updating the "Last Updated" date at the top of these Terms.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

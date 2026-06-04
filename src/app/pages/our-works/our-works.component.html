@@ -1,0 +1,173 @@
+<app-social-links></app-social-links>
+<div class="works-page">
+  <!-- Spotlight overlays -->
+  <div class="works-glow cosmic-glow"></div>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-content">
+        <span class="works-badge">SELECTED PORTFOLIO</span>
+        <h1 class="hero-title">Engineering Digital <br><span class="gradient-text">Masterpieces</span></h1>
+        <p class="hero-description">
+          Explore case studies of architectures, SaaS dashboards, and interfaces constructed by Finspire.
+        </p>
+      </div>
+    </div>
+    <app-grid></app-grid>
+  </section>
+
+  <!-- Main Content Area -->
+  <main class="works-main">
+    <div class="container">
+      <!-- Category Filter (Glass Chips) -->
+      <div class="category-filter" *ngIf="!isLoading">
+        <div class="filter-container">
+          <span class="filter-label">Filter:</span>
+          <div class="filter-chips">
+            <button
+              *ngFor="let cat of getCategories()"
+              [class.active]="activeCategory === cat.name"
+              (click)="setCategory(cat.name)"
+              class="filter-chip"
+            >
+              <span class="chip-text">{{ cat.name === 'all' ? 'All Projects' : cat.name }}</span>
+              <span class="chip-count">{{ cat.count }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div class="loading-works" *ngIf="isLoading">
+        <div class="loading-featured shimmer"></div>
+        <div class="loading-thumbnails">
+          <div class="loading-thumbnail shimmer" *ngFor="let item of [1,2,3]"></div>
+        </div>
+      </div>
+
+      <!-- Featured Case Study Showcase -->
+      <section class="featured-case-study" *ngIf="!isLoading && featuredWork">
+        <div class="case-study-grid">
+          <!-- Left: Big Mockup Browser Preview -->
+          <div class="case-study-visual">
+            <div class="browser-frame glass-card">
+              <div class="browser-header">
+                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                <span class="address">{{ featuredWork.appUrl }}</span>
+              </div>
+              <div class="browser-body">
+                <img [src]="featuredWork.image" [alt]="featuredWork.title">
+                <div class="browser-overlay-links">
+                  <a [href]="featuredWork.appUrl" target="_blank" class="btn btn-primary btn-sm">
+                    Visit Live Site <i class="fas fa-arrow-up-right-from-square"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Project Specs Glass Block -->
+            <div class="project-specs-card glass-card">
+              <div class="spec-item">
+                <span class="spec-lbl">Duration</span>
+                <span class="spec-val">{{ featuredWork.duration || 'Flexible' }}</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-lbl">Team Size</span>
+                <span class="spec-val">{{ featuredWork.teamSize || 'Core Team' }}</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-lbl">Client</span>
+                <span class="spec-val text-gradient">{{ featuredWork.client }}</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-lbl">Completed</span>
+                <span class="spec-val">{{ featuredWork.year }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Case Study Breakdown Details -->
+          <div class="case-study-details">
+            <div class="details-header">
+              <span class="category-chip">{{ featuredWork.category }}</span>
+              <h2 class="featured-title">{{ featuredWork.title }}</h2>
+            </div>
+
+            <p class="project-overview-text">{{ featuredWork.description }}</p>
+
+            <div class="case-sections">
+              <!-- Challenge Block -->
+              <div class="case-sec-block">
+                <h4 class="sec-title"><i class="fas fa-circle-exclamation text-purple"></i> The Challenge</h4>
+                <p class="sec-text">{{ featuredWork.challenge }}</p>
+              </div>
+
+              <!-- Solution Block -->
+              <div class="case-sec-block border-top">
+                <h4 class="sec-title"><i class="fas fa-circle-check text-cyan"></i> The Solution</h4>
+                <p class="sec-text">{{ featuredWork.solution }}</p>
+              </div>
+
+              <!-- Results Block (Animated Metrics feel) -->
+              <div class="case-sec-block border-top results-block">
+                <h4 class="sec-title"><i class="fas fa-circle-nodes text-indigo"></i> Business Results</h4>
+                <p class="sec-text highlighted-result">{{ featuredWork.results }}</p>
+              </div>
+            </div>
+
+            <!-- Technologies and Services -->
+            <div class="project-skills border-top">
+              <div class="skills-group">
+                <span class="skills-lbl">Services:</span>
+                <div class="skills-list">
+                  <span class="skill-tag" *ngFor="let s of featuredWork.services">{{ s }}</span>
+                </div>
+              </div>
+
+              <div class="skills-group">
+                <span class="skills-lbl">Tech Stack:</span>
+                <div class="skills-list">
+                  <span class="tech-tag" *ngFor="let tag of featuredWork.tags">{{ tag }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Grid Showcase of other projects -->
+      <section class="thumbnails-showcase-section" *ngIf="!isLoading && thumbnails.length > 0">
+        <h3 class="gallery-title">Additional Works <span>({{ thumbnails.length }})</span></h3>
+        <p class="gallery-subtitle">Select any project above to view its detailed case study.</p>
+
+        <div class="portfolio-cards-grid">
+          <div 
+            *ngFor="let work of thumbnails"
+            class="portfolio-card glass-card"
+            (click)="selectWork(work)"
+          >
+            <div class="card-visual">
+              <img [src]="work.image" [alt]="work.title" loading="lazy">
+              <div class="card-action-overlay">
+                <span class="view-btn">Inspect Case Study <i class="fas fa-arrow-right"></i></span>
+              </div>
+            </div>
+
+            <div class="card-info">
+              <div class="card-meta-row">
+                <span class="card-cat">{{ work.category }}</span>
+                <span class="card-yr">{{ work.year }}</span>
+              </div>
+              <h4 class="card-title">{{ work.title }}</h4>
+              <p class="card-desc">{{ work.excerpt }}</p>
+              <div class="card-tags-row">
+                <span class="tag-badge" *ngFor="let tag of work.tags | slice:0:3">{{ tag }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>

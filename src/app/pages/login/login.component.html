@@ -1,0 +1,166 @@
+<div class="login-wrapper">
+  <!-- Glowing Cosmic blobs -->
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  
+  <div class="particles-overlay">
+    <div class="login-particle lp-1"></div>
+    <div class="login-particle lp-2"></div>
+    <div class="login-particle lp-3"></div>
+  </div>
+
+  <div class="login-card glass-card">
+    <a *ngIf="isLoginMode" routerLink="/" class="back-link" aria-label="Back to home">
+      <i class="fas fa-arrow-left"></i>
+    </a>
+    <a *ngIf="!isLoginMode" (click)="toggleMode()" class="back-link" style="cursor: pointer" aria-label="Back to login">
+      <i class="fas fa-arrow-left"></i>
+    </a>
+    <div class="login-header">
+      <div class="logo-box">
+        <img src="assets/finspire-firstletter_logo.png" alt="Finspire Logo">
+      </div>
+      <h2>{{ isLoginMode ? 'Welcome Back' : 'Create an Account' }}</h2>
+      <p class="subtitle">{{ isLoginMode ? 'Access your enterprise dashboard' : 'Sign up as an employee' }}</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="login-form" novalidate>
+      <!-- Name Field (Only in Signup Mode) -->
+      <div class="form-field" *ngIf="!isLoginMode">
+        <label for="name">Full Name</label>
+        <div class="input-wrapper">
+          <i class="fas fa-user input-icon"></i>
+          <input 
+            id="name" 
+            type="text" 
+            formControlName="name" 
+            placeholder="John Doe" 
+            [class.has-error]="form.controls.name.touched && form.controls.name.invalid"
+          />
+        </div>
+        <div class="error-msg" *ngIf="form.controls.name.touched && form.controls.name.invalid">
+          <span *ngIf="form.controls.name.errors?.['required']">Name is required.</span>
+        </div>
+      </div>
+
+      <!-- Role Selection Field -->
+      <div class="form-field">
+        <label for="role">Select Role</label>
+        <div class="input-wrapper">
+          <i class="fas fa-id-badge input-icon"></i>
+          <select 
+            id="role" 
+            formControlName="role" 
+            class="role-select"
+            [class.has-error]="form.controls.role.touched && form.controls.role.invalid"
+          >
+            <option value="EMPLOYEE">Employee</option>
+            <option value="ADMIN">Admin</option>
+            <option value="SUPER_ADMIN">Super Admin</option>
+          </select>
+        </div>
+        <div class="error-msg" *ngIf="form.controls.role.touched && form.controls.role.invalid">
+          <span *ngIf="form.controls.role.errors?.['required']">Role is required.</span>
+        </div>
+      </div>
+
+      <!-- Email Field -->
+      <div class="form-field">
+        <label for="email">Email Address</label>
+        <div class="input-wrapper">
+          <i class="fas fa-envelope input-icon"></i>
+          <input 
+            id="email" 
+            type="email" 
+            formControlName="email" 
+            placeholder="name@company.com" 
+            [class.has-error]="form.controls.email.touched && form.controls.email.invalid"
+          />
+        </div>
+        <div class="error-msg" *ngIf="form.controls.email.touched && form.controls.email.invalid">
+          <span *ngIf="form.controls.email.errors?.['required']">Email is required.</span>
+          <span *ngIf="form.controls.email.errors?.['email']">Enter a valid email address.</span>
+        </div>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-field">
+        <label for="password">Password</label>
+        <div class="input-wrapper">
+          <i class="fas fa-lock input-icon"></i>
+          <input 
+            id="password" 
+            [type]="showPassword ? 'text' : 'password'" 
+            formControlName="password" 
+            placeholder="••••••••" 
+            [class.has-error]="form.controls.password.touched && form.controls.password.invalid"
+          />
+          <button 
+            type="button" 
+            class="password-toggle-btn" 
+            (click)="togglePasswordVisibility()" 
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            <i class="fas" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+          </button>
+        </div>
+        <div class="error-msg" *ngIf="form.controls.password.touched && form.controls.password.invalid">
+          <span *ngIf="form.controls.password.errors?.['required']">Password is required.</span>
+          <span *ngIf="form.controls.password.errors?.['minlength']">Password must be at least 6 characters.</span>
+        </div>
+      </div>
+
+      <!-- Confirm Password Field (Only in Signup Mode) -->
+      <div class="form-field" *ngIf="!isLoginMode">
+        <label for="confirmPassword">Confirm Password</label>
+        <div class="input-wrapper">
+          <i class="fas fa-lock input-icon"></i>
+          <input 
+            id="confirmPassword" 
+            [type]="showPassword ? 'text' : 'password'" 
+            formControlName="confirmPassword" 
+            placeholder="••••••••" 
+            [class.has-error]="form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid"
+          />
+        </div>
+        <div class="error-msg" *ngIf="form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid">
+          <span *ngIf="form.controls.confirmPassword.errors?.['required']">Confirm password is required.</span>
+        </div>
+      </div>
+
+      <!-- Forgot Password / Extra Info -->
+      <div class="form-options">
+        <label class="remember-me" *ngIf="isLoginMode">
+          <input type="checkbox" id="remember">
+          <span>Remember me</span>
+        </label>
+        <a class="forgot-link" *ngIf="isLoginMode" routerLink="/forgot-password">Forgot password?</a>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="btn btn-primary submit-btn" [disabled]="loading">
+        <span *ngIf="!loading">{{ isLoginMode ? 'Sign In to Workspace' : 'Sign Up' }}</span>
+        <span *ngIf="loading" class="btn-loader-wrapper">
+          <i class="fas fa-circle-notch fa-spin"></i> {{ isLoginMode ? 'Authenticating...' : 'Registering...' }}
+        </span>
+      </button>
+
+      <!-- Toggle Mode Link -->
+      <div class="text-center mt-3 toggle-mode-container">
+        <a (click)="toggleMode()" class="toggle-link">
+          {{ isLoginMode ? 'Need an account? Sign up' : 'Already have an account? Sign in' }}
+        </a>
+      </div>
+
+      <!-- Global Error -->
+      <div class="global-error" *ngIf="error">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>{{ error }}</span>
+      </div>
+    </form>
+
+    <div class="login-footer">
+      <p>Secure connection verified. <span>AES-256 encrypted.</span></p>
+    </div>
+  </div>
+</div>

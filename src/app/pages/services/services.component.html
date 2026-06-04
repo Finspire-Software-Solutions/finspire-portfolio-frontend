@@ -1,0 +1,124 @@
+<app-social-links></app-social-links>
+<div class="services-page">
+  <!-- Spotlight Glow background elements -->
+  <div class="services-glow cosmic-glow"></div>
+  <div class="services-glow-alt cosmic-glow"></div>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-content">
+        <span class="services-badge">WHAT WE DELIVER</span>
+        <h1 class="hero-title">Custom Engineered <br><span class="gradient-text">Enterprise Services</span></h1>
+        <p class="hero-description">
+          We combine cutting-edge technology stacks with senior frontend and cloud engineering to construct scalable web and mobile software.
+        </p>
+      </div>
+    </div>
+    <app-grid></app-grid>
+  </section>
+
+  <!-- Service Cards Bento Section -->
+  <section class="section services-grid-section">
+    <div class="container">
+      <h2 class="section-title">Our Capabilities</h2>
+      <p class="section-subtitle">A deep dive into our core technical offerings and business benefits.</p>
+
+      <div class="services-cards-grid">
+        <div class="enterprise-service-card glass-card" *ngFor="let service of services">
+          <div class="card-glow-bg"></div>
+          
+          <div class="service-card-header">
+            <div class="icon-box">
+              <i [class]="service.icon"></i>
+            </div>
+            <h3 class="service-name">{{ service.name }}</h3>
+          </div>
+
+          <p class="service-desc">{{ service.description }}</p>
+
+          <div class="card-details-block">
+            <h4 class="block-title">Key Features</h4>
+            <ul class="features-list">
+              <li *ngFor="let feat of service.features">
+                <i class="fas fa-circle-check text-cyan"></i>
+                <span>{{ feat }}</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="card-details-block border-top">
+            <h4 class="block-title">Business Benefit</h4>
+            <p class="benefit-text">{{ service.benefits }}</p>
+          </div>
+
+          <div class="card-details-block border-top">
+            <h4 class="block-title">Technologies</h4>
+            <div class="tech-chips">
+              <span *ngFor="let tech of service.technologies">{{ tech }}</span>
+            </div>
+          </div>
+
+          <div class="card-details-block border-top process-block">
+            <h4 class="block-title">Delivery Roadmap</h4>
+            <p class="process-path">{{ service.process }}</p>
+          </div>
+
+          <div class="service-card-action">
+            <a routerLink="/contact-us" class="btn btn-outline btn-sm">Inquire Service</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workflow Visualization Section -->
+  <section class="section workflow-section section-dark">
+    <div class="container">
+      <h2 class="section-title2">Our Product Workflow</h2>
+      <p class="section-subtitle2">From initial architectural scoping to continuous delivery pipelines.</p>
+
+      <div class="workflow-steps-grid">
+        <div class="workflow-step-card glass-card" *ngFor="let wf of workflows">
+          <span class="step-num">{{ wf.step }}</span>
+          <h3 class="step-title">{{ wf.title }}</h3>
+          <p class="step-desc">{{ wf.desc }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Project Timeline Section -->
+  <section class="section timeline-section">
+    <div class="container">
+      <h2 class="section-title">Delivery Timeline</h2>
+      <p class="section-subtitle">How we typically structure a standard 14-week project roadmap.</p>
+
+      <div class="timeline-container">
+        <div class="timeline-line"></div>
+        <div class="timeline-item" *ngFor="let item of timelineItems; let i = index" [class.timeline-right]="i % 2 === 0" [class.timeline-left]="i % 2 !== 0">
+          <div class="timeline-dot"></div>
+          <div class="timeline-card-wrapper glass-card">
+            <span class="phase-lbl">{{ item.phase }}</span>
+            <div class="timeline-card-header">
+              <h3 class="item-title">{{ item.title }}</h3>
+              <span class="duration-badge">{{ item.duration }}</span>
+            </div>
+            <p class="item-desc">{{ item.desc }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="section services-cta">
+    <div class="container">
+      <div class="cta-box glass-card">
+        <h2 class="cta-title">Start Engineering Your Vision</h2>
+        <p class="cta-desc">Let us construct high-performance platforms, API connections, or microservice systems for your company.</p>
+        <a routerLink="/contact-us" class="btn btn-primary">Book Consultation</a>
+      </div>
+    </div>
+  </section>
+</div>

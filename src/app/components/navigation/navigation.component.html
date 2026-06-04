@@ -1,0 +1,61 @@
+<nav class="navbar" [class.navbar-scrolled]="isScrolled">
+  <div class="container">
+    <!-- Brand/Logo -->
+    <div class="navbar-brand">
+      <a routerLink="/" class="brand-link" (click)="closeMenu()">
+        <app-logo></app-logo>
+        <span class="brand-glow"></span>
+      </a>
+    </div>
+    
+    <!-- Centered Nav Links (Desktop) -->
+    <div class="navbar-menu" [class.is-active]="isMenuOpen">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" 
+             class="nav-link" (click)="closeMenu()">Home</a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/services" routerLinkActive="active" 
+             class="nav-link" (click)="closeMenu()">Services</a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/works" routerLinkActive="active" 
+             class="nav-link" (click)="closeMenu()">Our Works</a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/about-us" routerLinkActive="active" 
+             class="nav-link" (click)="closeMenu()">About Us</a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/blog" routerLinkActive="active" 
+             class="nav-link" (click)="closeMenu()">Blog</a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/contact-us" routerLinkActive="active" 
+             class="nav-link" (click)="closeMenu()">Contact Us</a>
+        </li>
+      </ul>
+      
+      <!-- Mobile-only CTA -->
+      <div class="mobile-cta-wrapper">
+        <a routerLink="/contact-us" class="btn btn-primary" (click)="closeMenu()">Start a Project</a>
+      </div>
+    </div>
+    
+    <!-- Right CTA Button (Desktop) -->
+    <div class="navbar-actions">
+      <a routerLink="/contact-us" class="btn btn-outline btn-sm cta-button">
+        Start a Project
+        <i class="fas fa-arrow-right-long icon-arrow"></i>
+      </a>
+    </div>
+    
+    <!-- Hamburger Toggle -->
+    <div class="navbar-toggle" (click)="toggleMenu()" [class.is-active]="isMenuOpen">
+      <span class="toggle-line"></span>
+      <span class="toggle-line"></span>
+      <span class="toggle-line"></span>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,194 @@
+<app-social-links></app-social-links>
+<div class="contact-page">
+  <!-- Glowing spots -->
+  <div class="contact-glow cosmic-glow"></div>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-content">
+        <span class="contact-badge">GET IN TOUCH</span>
+        <h1 class="hero-title">Let's Build Something <br><span class="gradient-text">Extraordinary</span></h1>
+        <p class="hero-description">
+          Have an idea or a product that needs scaling? Send us a message and our partners will reach out within 24 hours.
+        </p>
+      </div>
+    </div>
+    <app-grid></app-grid>
+  </section>
+
+  <!-- Contact Split Screen Section -->
+  <section class="section contact-form-section">
+    <div class="container">
+      <div class="contact-split-grid">
+        
+        <!-- LEFT: Business Information & Hours -->
+        <div class="business-info-col">
+          <div class="info-intro">
+            <h2>Partner With Us</h2>
+            <p>We collaborate with startup founders and enterprise CTOs to engineer high-performance software. Reach out directly or complete the workspace questionnaire.</p>
+          </div>
+
+          <!-- Contact items -->
+          <div class="contact-cards-list">
+            <div class="contact-detail-item glass-card" *ngFor="let info of contactInfo">
+              <div class="item-icon-box"><i [class]="info.icon"></i></div>
+              <div class="item-text">
+                <span class="item-lbl">{{ info.title }}</span>
+                <a [href]="info.link" class="item-val">{{ info.value }}</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Business Hours Premium Table -->
+          <div class="business-hours-block glass-card">
+            <h3 class="hours-title"><i class="far fa-clock text-cyan"></i> Business Hours</h3>
+            <table class="hours-table">
+              <tbody>
+                <tr>
+                  <td class="day-cell">Monday - Friday</td>
+                  <td class="time-cell active-hours">24 Hours Open (SLA SLA)</td>
+                </tr>
+                <tr>
+                  <td class="day-cell">Saturday</td>
+                  <td class="time-cell">09:00 AM - 09:00 PM</td>
+                </tr>
+                <tr>
+                  <td class="day-cell">Sunday</td>
+                  <td class="time-cell">09:00 AM - 09:00 PM</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- RIGHT: Premium Contact Form -->
+        <div class="contact-form-col">
+          <div class="form-container-card glass-card">
+            <h3 class="form-card-title">Send a Message</h3>
+            <p class="form-card-subtitle">Complete the fields below to trigger a discovery call.</p>
+
+            <form [formGroup]="contactForm" class="floating-label-form" (ngSubmit)="onSubmit(contactForm)">
+              
+              <!-- First & Last Name -->
+              <div class="form-row-2">
+                <div class="form-group-floating">
+                  <input type="text" id="firstName" formControlName="firstName" placeholder=" " required class="form-input">
+                  <label for="firstName" class="form-label">First Name *</label>
+                  <div class="error-text" *ngIf="contactForm.controls['firstName'].touched && contactForm.controls['firstName'].invalid">Required</div>
+                </div>
+
+                <div class="form-group-floating">
+                  <input type="text" id="lastName" formControlName="lastName" placeholder=" " required class="form-input">
+                  <label for="lastName" class="form-label">Last Name *</label>
+                  <div class="error-text" *ngIf="contactForm.controls['lastName'].touched && contactForm.controls['lastName'].invalid">Required</div>
+                </div>
+              </div>
+
+              <!-- Email & Phone -->
+              <div class="form-row-2">
+                <div class="form-group-floating">
+                  <input type="email" id="email" formControlName="email" placeholder=" " required class="form-input">
+                  <label for="email" class="form-label">Email Address *</label>
+                  <div class="error-text" *ngIf="contactForm.controls['email'].touched && contactForm.controls['email'].invalid">
+                    <span *ngIf="contactForm.controls['email'].errors?.['required']">Required</span>
+                    <span *ngIf="contactForm.controls['email'].errors?.['email']">Invalid Email</span>
+                  </div>
+                </div>
+
+                <div class="form-group-floating">
+                  <input type="tel" id="phone" formControlName="phoneNo" placeholder=" " class="form-input">
+                  <label for="phone" class="form-label">Phone Number</label>
+                </div>
+              </div>
+
+              <!-- Company name -->
+              <div class="form-group-floating">
+                <input type="text" id="company" formControlName="company" placeholder=" " required class="form-input">
+                <label for="company" class="form-label">Company Name *</label>
+                <div class="error-text" *ngIf="contactForm.controls['company'].touched && contactForm.controls['company'].invalid">Required</div>
+              </div>
+
+              <!-- Services Dropdown -->
+              <div class="form-group-select">
+                <label for="service" class="select-label">Service Interested In *</label>
+                <div class="select-wrapper">
+                  <select id="service" formControlName="interestedService" class="form-select">
+                    <option value="" disabled selected>Select service type</option>
+                    <option value="web-development">Web Development</option>
+                    <option value="digital-marketing">Digital Marketing</option>
+                    <option value="logo-design">Logo Design</option>
+                    <option value="Video-editing">Video Editing</option>
+                    <option value="ui-ux-design">UI/UX Design</option>
+                    <option value="other">Other Solution</option>
+                  </select>
+                  <i class="fas fa-chevron-down select-arrow"></i>
+                </div>
+              </div>
+
+              <!-- Message Textarea -->
+              <div class="form-group-floating textarea-group">
+                <textarea id="message" formControlName="message" placeholder=" " required rows="4" class="form-input form-textarea"></textarea>
+                <label for="message" class="form-label">Message *</label>
+                <div class="error-text" *ngIf="contactForm.controls['message'].touched && contactForm.controls['message'].invalid">
+                  <span>Required (min 10 chars)</span>
+                </div>
+              </div>
+
+              <!-- Submit button with loading state support -->
+              <button type="submit" class="btn btn-primary form-submit-btn" [disabled]="contactForm.invalid">
+                Send Message <i class="fas fa-paper-plane send-icon"></i>
+              </button>
+
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Map Section -->
+  <section class="section map-section">
+    <div class="container">
+      <h2 class="section-title">Visit Our Location</h2>
+      <p class="section-subtitle">We coordinate globally and build from Kilinochchi, Sri Lanka.</p>
+      
+      <div class="map-card-wrapper glass-card">
+        <!-- Stylized Interactive office geographic map mockup -->
+        <div class="interactive-svg-map">
+          <svg viewBox="0 0 800 400" class="world-svg-mockup">
+            <!-- Simulated grid paths background -->
+            <path d="M50,100 L750,100 M50,200 L750,200 M50,300 L750,300" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+            <path d="M150,50 L150,350 M350,50 L350,350 M550,50 L550,350" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+
+            <!-- Connecting global wires -->
+            <path d="M220,120 Q320,150 480,240 Q620,180 660,110" fill="none" stroke="rgba(99, 102, 241, 0.08)" stroke-width="1.5" stroke-dasharray="6,4"/>
+            <path d="M120,250 Q280,210 480,240" fill="none" stroke="rgba(6, 182, 212, 0.08)" stroke-width="1.5" stroke-dasharray="6,4"/>
+
+            <!-- Global Node: Europe -->
+            <circle cx="220" cy="120" r="5" fill="rgba(255,255,255,0.2)"/>
+            <text x="230" y="125" fill="rgba(255,255,255,0.3)" font-size="10" font-family="monospace">node-eu-active</text>
+
+            <!-- Global Node: US -->
+            <circle cx="120" cy="250" r="5" fill="rgba(255,255,255,0.2)"/>
+            <text x="130" y="255" fill="rgba(255,255,255,0.3)" font-size="10" font-family="monospace">node-us-active</text>
+
+            <!-- Global Node: East Asia -->
+            <circle cx="660" cy="110" r="5" fill="rgba(255,255,255,0.2)"/>
+            <text x="670" y="115" fill="rgba(255,255,255,0.3)" font-size="10" font-family="monospace">node-ea-active</text>
+
+            <!-- Headquarter Node: Sri Lanka (Pulsing glowing point) -->
+            <g class="pulse-hq-group">
+              <circle cx="480" cy="240" r="25" class="hq-glow-ring-1"/>
+              <circle cx="480" cy="240" r="15" class="hq-glow-ring-2"/>
+              <circle cx="480" cy="240" r="6" class="hq-core-dot"/>
+            </g>
+            <text x="500" y="244" fill="#ffffff" font-size="12" font-weight="600" font-family="sans-serif">FINSPIRE HQ</text>
+            <text x="500" y="260" fill="var(--accent-secondary)" font-size="10" font-family="monospace">Kilinochchi, Sri Lanka</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

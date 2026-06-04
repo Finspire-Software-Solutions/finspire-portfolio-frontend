@@ -1,0 +1,309 @@
+<app-social-links></app-social-links>
+
+<!-- SECTION 1: HERO -->
+<section class="hero-section">
+  <!-- Spotlight tracking layer -->
+  <div class="hero-spotlight"></div>
+  <div class="aurora-glow-layer"></div>
+  <div class="particles-layer">
+    <div class="hp-particle hpp-1"></div>
+    <div class="hp-particle hpp-2"></div>
+    <div class="hp-particle hpp-3"></div>
+  </div>
+
+  <div class="container hero-container">
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="badge-glow-wrapper">
+          <span class="badge-glow">FINSPIRE 2026</span>
+        </div>
+        <h1 class="hero-title">
+          Engineering Digital <br>
+          <span class="gradient-text">Products That Scale.</span>
+        </h1>
+        <p class="hero-description">
+          We are a premium product engineering and digital design studio. We build next-generation SaaS architectures, custom software applications, and high-performance cloud ecosystems for companies worldwide.
+        </p>
+        <div class="hero-actions">
+          <a routerLink="/works" class="btn btn-primary">Explore Work</a>
+          <a routerLink="/contact-us" class="btn btn-outline">Schedule Consultation</a>
+        </div>
+      </div>
+
+      <!-- Rotating Centerpiece -->
+      <div class="rotating-services-container">
+        <div class="company-logo">
+          <h1 class="company-name">Finspire</h1>
+          <p class="company-tagline">Software Solutions</p>
+        </div>
+        
+        <div class="services-wrapper" #servicesWrapper>
+          <div class="service" *ngFor="let service of services" (click)="navigate(service.link)"
+              (mouseenter)="hoveredService = service" (mouseleave)="hoveredService = null"
+              [class.hovered]="hoveredService === service" tabindex="0" role="button"
+              [attr.aria-label]="service.ariaLabel">
+              <div class="service-icon">
+                <i [class]="service.icon"></i>
+              </div>
+              <span class="service-name">{{ service.name }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: TRUST BAR (INFINITE MARQUEE) -->
+<section class="trust-marquee-section">
+  <div class="marquee-wrapper">
+    <div class="marquee-track">
+      <!-- Direct duplicate group for infinite loop -->
+      <div class="marquee-group">
+        <div class="marquee-item" *ngFor="let logo of trustLogos">
+          <i [class]="logo.icon" class="logo-icon"></i>
+          <span>{{ logo.name }}</span>
+        </div>
+      </div>
+      <div class="marquee-group">
+        <div class="marquee-item" *ngFor="let logo of trustLogos">
+          <i [class]="logo.icon" class="logo-icon"></i>
+          <span>{{ logo.name }}</span>
+        </div>
+      </div>
+      <div class="marquee-group">
+        <div class="marquee-item" *ngFor="let logo of trustLogos">
+          <i [class]="logo.icon" class="logo-icon"></i>
+          <span>{{ logo.name }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: SERVICES -->
+<section class="section services-section">
+  <div class="container">
+    <h2 class="section-title">Our Services</h2>
+    <p class="section-subtitle">Comprehensive solutions for your digital transformation</p>
+
+    <div class="services-modern-grid">
+      <div class="service-modern-card glass-card" [ngClass]="service.colorClass" *ngFor="let service of services" [routerLink]="service.link" tabindex="0" role="button" [attr.aria-label]="service.ariaLabel">
+        <div class="card-glow-border"></div>
+        <div class="card-layout">
+          <!-- Left side: Icon inside circular container -->
+          <div class="service-icon-container">
+            <div class="icon-circle">
+              <i [class]="service.icon"></i>
+            </div>
+          </div>
+          
+          <!-- Divider line -->
+          <div class="vertical-divider"></div>
+          
+          <!-- Right side: Title & Description -->
+          <div class="service-info-container">
+            <h3 class="service-title">{{ service.name }}</h3>
+            <p class="service-desc">{{ service.description }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: ABOUT FINSPIRE (PREMIUM BENTO LAYOUT) -->
+<section class="section about-home-section">
+  <div class="about-home-glow"></div>
+  <div class="container">
+    <div class="about-home-grid">
+      <!-- Left: Content Column -->
+      <div class="about-home-content">
+        <div class="about-home-badge">
+          <i class="fas fa-rocket"></i>
+          <span>WHO WE ARE</span>
+        </div>
+        <h2 class="about-home-title">
+          Crafting Digital <br>
+          <span class="gradient-text">Excellence Since 2024</span>
+        </h2>
+        <p class="about-home-desc">
+          With years of experience in software development, we have established ourselves as a trusted partner for businesses looking to leverage technology for growth. Our team of experts is passionate about creating innovative solutions that make a difference.
+        </p>
+        <p class="about-home-desc secondary">
+          By keeping our engineering standards aligned with modern SaaS leaders, we help organizations secure competitive technical advantages through bespoke platforms and scalable architectures.
+        </p>
+
+        <!-- Stats Bento Grid -->
+        <div class="about-stats-bento">
+          <div class="about-stat-item" *ngFor="let stat of aboutStats">
+            <div class="stat-icon-ring">
+              <i [class]="stat.icon"></i>
+            </div>
+            <div class="stat-data">
+              <span class="stat-value">{{ stat.count }}<span class="stat-suffix">{{ stat.suffix }}</span></span>
+              <span class="stat-label">{{ stat.label }}</span>
+            </div>
+          </div>
+        </div>
+
+        <a routerLink="/about-us" class="btn btn-outline about-home-cta">
+          Learn More About Us <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <!-- Right: Cinematic Visual Panel -->
+      <div class="about-home-visual">
+        <div class="visual-frame">
+          <div class="frame-glow-border"></div>
+          <div class="visual-image-wrapper">
+            <img src="https://res.cloudinary.com/dc7gkgjja/image/upload/v1766858209/people-with-laptops-office_vxrp0o.jpg" alt="Finspire Team Collaboration" loading="lazy">
+            <div class="image-overlay-gradient"></div>
+          </div>
+          <!-- Floating accent badges on the image -->
+          <div class="floating-badge badge-top">
+            <i class="fas fa-check-circle"></i>
+            <span>Premium Quality</span>
+          </div>
+          <div class="floating-badge badge-bottom">
+            <i class="fas fa-shield-alt"></i>
+            <span>Trusted Partner</span>
+          </div>
+        </div>
+        <!-- Decorative orbs -->
+        <div class="deco-orb orb-1"></div>
+        <div class="deco-orb orb-2"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: FEATURED PROJECTS (CINEMATIC SHOWCASE) -->
+<section class="section showcase-section section-dark">
+  <div class="container">
+    <h2 class="section-title2">Selected Case Studies</h2>
+    <p class="section-subtitle2">A curation of platforms engineered to perfection.</p>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="loading-card shimmer" *ngFor="let item of [1, 2]"></div>
+    </div>
+
+    <!-- Cinematic Showcase Grid -->
+    <div class="showcase-grid" *ngIf="!isLoading">
+      <div class="showcase-item" *ngFor="let work of recentWorks; let i = index" [class.even-row]="i % 2 === 0" (click)="navigateToWorks(work.id)">
+        <!-- Browser Mockup -->
+        <div class="showcase-mockup">
+          <div class="mockup-browser glass-card">
+            <div class="browser-header">
+              <span class="b-dot"></span><span class="b-dot"></span><span class="b-dot"></span>
+              <span class="browser-address">{{work.appUrl || 'finspire.io/portfolio'}}</span>
+            </div>
+            <div class="browser-body">
+              <img [src]="work.image" [alt]="work.title" loading="lazy">
+              <div class="hover-details-overlay">
+                <button class="btn btn-primary btn-sm">Read Full Case Study</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project Details Info -->
+        <div class="showcase-details">
+          <span class="project-tag">{{work.category}}</span>
+          <h3 class="project-title">{{work.title}}</h3>
+          <p class="project-excerpt">{{work.excerpt}}</p>
+          
+          <div class="project-meta">
+            <div class="meta-field">
+              <span class="lbl">Client</span>
+              <span class="val">{{work.client}}</span>
+            </div>
+            <div class="meta-field">
+              <span class="lbl">Tech Stack</span>
+              <span class="val">{{getWorkTags(work.tags)}}</span>
+            </div>
+          </div>
+
+          <a (click)="navigateToWorks(work.id); $event.stopPropagation()" class="view-link">
+            Explore Details <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-action">
+      <a routerLink="/works" class="btn btn-primary">View All Works</a>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: CLIENT SUCCESS (METRICS COUNTERS) -->
+<section class="section metrics-section">
+  <div class="container">
+    <div class="metrics-grid">
+      <div class="success-card glass-card" *ngFor="let metric of metrics">
+        <h3 class="success-number">
+          <span class="counter-num">{{ metric.count }}</span><span class="suffix">{{ metric.suffix }}</span>
+        </h3>
+        <p class="success-label">{{ metric.label }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: TESTIMONIAL CAROUSEL -->
+<section class="section testimonials-section section-dark">
+  <div class="container">
+    <h2 class="section-title">Client Success Stories</h2>
+    <p class="section-subtitle">Read what our clients say about partnering with Finspire.</p>
+
+    <div class="testimonial-slider-wrapper">
+      <div class="testimonial-card glass-card">
+        <div class="quote-icon"><i class="fas fa-quote-left"></i></div>
+        <p class="quote-text">"{{ testimonials[activeTestimonial].quote }}"</p>
+        
+        <div class="testimonial-author">
+          <div class="author-details">
+            <h4 class="author-name">{{ testimonials[activeTestimonial].author }}</h4>
+            <p class="author-role">{{ testimonials[activeTestimonial].role }}</p>
+          </div>
+          <span class="company-badge">{{ testimonials[activeTestimonial].logo }}</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="carousel-controls">
+        <button class="control-btn" (click)="prevTestimonial()" aria-label="Previous Testimonial">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="carousel-dots">
+          <span 
+            *ngFor="let t of testimonials; let idx = index" 
+            class="dot" 
+            [class.active]="idx === activeTestimonial"
+            (click)="setTestimonial(idx)">
+          </span>
+        </div>
+        <button class="control-btn" (click)="nextTestimonial()" aria-label="Next Testimonial">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 7: FINAL CTA -->
+<section class="section final-cta-section">
+  <div class="cta-aurora"></div>
+  <div class="container">
+    <div class="cta-card glass-card">
+      <h2 class="cta-title">Let's Build Something Extraordinary.</h2>
+      <p class="cta-desc">
+        Have a scaling digital product or critical architecture needs? Partner with our expert engineering team and turn your ideas into functional, beautiful realities.
+      </p>
+      <div class="cta-actions">
+        <a routerLink="/contact-us" class="btn btn-primary btn-lg glow-btn">Start a Project Now</a>
+      </div>
+    </div>
+  </div>
+</section>

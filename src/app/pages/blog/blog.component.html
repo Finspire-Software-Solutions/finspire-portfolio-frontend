@@ -1,0 +1,158 @@
+<app-social-links></app-social-links>
+<div class="blog-page">
+  <!-- Ambient light glow -->
+  <div class="blog-glow cosmic-glow"></div>
+
+  <!-- Hero Section -->
+  <section class="hero-section" *ngIf="showHero">
+    <div class="container">
+      <div class="hero-content">
+        <span class="blog-badge">NEWS & INSIGHTS</span>
+        <h1 class="hero-title">The Finspire <br><span class="gradient-text">Journal</span></h1>
+        <p class="hero-description">Thoughts, stories, and engineering updates from our technical team.</p>
+      </div>
+    </div>
+    <app-grid></app-grid>
+  </section>
+
+  <div class="container" *ngIf="!showHero">
+    <h2 class="section-title">Recent Blog Posts</h2>
+    <p class="section-subtitle">Insights, updates, and stories from our team.</p>
+  </div>
+
+  <!-- Blog Main Section -->
+  <section class="section blog-main-section">
+    <div class="container">
+      <!-- Filter Controls (Glass bar) -->
+      <div class="blog-filter-header glass-card" *ngIf="showHero">
+        <div class="filter-actions">
+          <label class="filter-lbl">Filter by tag:</label>
+          <select [(ngModel)]="selectedTag" (ngModelChange)="onTagChange()" class="tag-select-input">
+            <option *ngFor="let tag of tags" [value]="tag">{{ tag }}</option>
+          </select>
+        </div>
+        <button *ngIf="featuredBlog" class="btn btn-outline btn-sm close-featured-btn" (click)="clearFeatured()">
+          <i class="fas fa-th-large"></i> View All Articles
+        </button>
+      </div>
+
+      <!-- Featured Blog (Large Magazine Layout) -->
+      <div class="magazine-featured-card glass-card" *ngIf="featuredBlog">
+        <button class="close-view-btn" (click)="clearFeatured()" aria-label="Close featured article">
+          <i class="fas fa-times"></i>
+        </button>
+
+        <div class="magazine-grid">
+          <!-- Featured cover visual -->
+          <div class="magazine-visual">
+            <img [src]="featuredBlog.coverImage" [alt]="featuredBlog.title">
+            <span class="magazine-cat-chip">{{ featuredBlog.category }}</span>
+          </div>
+
+          <!-- Featured details text content -->
+          <div class="magazine-content">
+            <div class="meta-row">
+              <span class="reading-badge"><i class="far fa-clock"></i> {{ featuredBlog.readingTime || '5 min read' }}</span>
+              <span class="date-lbl">{{ featuredBlog.createdDate | date:'MMMM dd, yyyy' }}</span>
+            </div>
+
+            <h2 class="magazine-title">{{ featuredBlog.title }}</h2>
+
+            <!-- Author Card block -->
+            <div class="author-card-block">
+              <div class="author-avatar">
+                <i class="fas fa-user"></i>
+              </div>
+              <div class="author-details">
+                <span class="author-lbl">Written By</span>
+                <span class="author-name">{{ featuredBlog.author }}</span>
+              </div>
+            </div>
+
+            <div class="magazine-body-content">
+              <p class="body-p">{{ featuredBlog.content }}</p>
+            </div>
+
+            <div class="magazine-footer-row">
+              <div class="tags-row">
+                <span class="tag-hash" *ngFor="let t of featuredBlog.tags">#{{ t }}</span>
+              </div>
+
+              <!-- Share icons links -->
+              <div class="share-icons-links">
+                <a *ngIf="featuredBlog.linkedinLink" [href]="featuredBlog.linkedinLink" target="_blank" class="share-link linkedin"><i class="fab fa-linkedin-in"></i></a>
+                <a *ngIf="featuredBlog.facebookLink" [href]="featuredBlog.facebookLink" target="_blank" class="share-link facebook"><i class="fab fa-facebook-f"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Magazine Grid Divider -->
+      <div class="grid-section-header" *ngIf="featuredBlog && otherBlogs.length > 0">
+        <h3>More Articles</h3>
+        <div class="accent-line"></div>
+      </div>
+
+      <!-- Articles Grid -->
+      <div class="articles-cards-grid" [class.grid-overlay-shift]="featuredBlog">
+        <article class="article-card glass-card" *ngFor="let blog of otherBlogs" (click)="selectFeatured(blog)">
+          <div class="card-visual">
+            <img [src]="blog.coverImage" [alt]="blog.title" loading="lazy">
+            <span class="card-category-badge">{{ blog.category }}</span>
+          </div>
+
+          <div class="card-body-details">
+            <div class="card-meta">
+              <span class="read-time"><i class="far fa-clock"></i> {{ blog.readingTime || '5 min read' }}</span>
+              <span class="post-date">{{ blog.createdDate | date:'MMM dd, yyyy' }}</span>
+            </div>
+
+            <h3 class="card-title-text">{{ blog.title }}</h3>
+            
+            <p class="card-desc-excerpt">
+              {{ blog.excerpt || (blog.content | slice:0:130) }}...
+            </p>
+
+            <!-- Bottom author card row -->
+            <div class="card-footer-author">
+              <div class="author-profile">
+                <div class="avatar-icon"><i class="fas fa-user"></i></div>
+                <span class="name">{{ blog.author }}</span>
+              </div>
+              <span class="read-link">Read <i class="fas fa-arrow-right"></i></span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Empty list check -->
+      <div class="empty-state-box" *ngIf="otherBlogs.length === 0 && !featuredBlog">
+        <i class="fas fa-newspaper empty-icon"></i>
+        <h3>No Publications Found</h3>
+        <p>There are no blog posts fitting your selected tag. Check back later.</p>
+      </div>
+
+      <!-- Pagination controllers -->
+      <div class="blog-pagination-row" *ngIf="totalPages > 1">
+        <button class="btn btn-outline btn-sm" (click)="prevPage()" [disabled]="page === 0">
+          <i class="fas fa-chevron-left"></i> Prev
+        </button>
+        <div class="pagination-pages">
+          <button 
+            *ngFor="let p of [].constructor(totalPages); let idx = index" 
+            class="btn btn-sm" 
+            [class.btn-primary]="idx === page" 
+            [class.btn-outline]="idx !== page" 
+            (click)="goToPage(idx)">
+            {{ idx + 1 }}
+          </button>
+        </div>
+        <button class="btn btn-outline btn-sm" (click)="nextPage()" [disabled]="page + 1 >= totalPages">
+          Next <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+
+    </div>
+  </section>
+</div>

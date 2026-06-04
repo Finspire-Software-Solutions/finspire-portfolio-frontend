@@ -1,0 +1,147 @@
+<app-social-links></app-social-links>
+<div class="about-page">
+  <!-- Glowing light spots -->
+  <div class="about-glow cosmic-glow"></div>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-content">
+        <span class="about-badge">OUR STORY</span>
+        <h1 class="hero-title">Engineering the <br><span class="gradient-text">Next Digital Frontier</span></h1>
+        <p class="hero-description">
+          We are developers, designers, and system architects. We partner with clients to engineer bespoke, high-performance platforms.
+        </p>
+      </div>
+    </div>
+    <app-grid></app-grid>
+  </section>
+
+  <!-- Story & Stats Section -->
+  <section class="section story-section">
+    <div class="container">
+      <div class="story-grid">
+        <div class="story-text">
+          <h2 class="story-sec-title">Origin & Philosophy</h2>
+          <p class="story-p">
+            Founded in 2024, Finspire Software Solutions was built to bridge the gap between high-level architectural design and pure product execution. We believe that modern web applications should not only feel smooth but also scale predictably under heavy concurrent load.
+          </p>
+          <p class="story-p">
+            By keeping our engineering standards aligned with modern Silicon Valley SaaS leaders, we help client organizations secure competitive technical advantages.
+          </p>
+          
+          <!-- Stats Grid -->
+          <div class="about-stats-grid">
+            <div class="about-stat-card glass-card" *ngFor="let stat of stats">
+              <span class="stat-num">{{ stat.count }}{{ stat.suffix }}</span>
+              <span class="stat-lbl">{{ stat.label }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="story-visual">
+          <div class="image-wrapper glass-card">
+            <img src="https://res.cloudinary.com/dc7gkgjja/image/upload/v1766858209/people-with-laptops-office_vxrp0o.jpg" alt="Finspire Office Collaboration">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission, Vision & Values Section (Glass Bento cards) -->
+  <section class="section mission-section section-dark">
+    <div class="container">
+      <h2 class="section-title2">Mission & Values</h2>
+      <p class="section-subtitle2">The core engineering principles that drive our roadmap decisions.</p>
+
+      <div class="mission-grid">
+        <!-- Mission card -->
+        <div class="mission-card glass-card">
+          <div class="icon-header">
+            <i class="fas fa-bullseye text-cyan"></i>
+            <h3>Our Mission</h3>
+          </div>
+          <p>To equip growing enterprises with modern custom software, reliable cloud frameworks, and intuitive digital designs that accelerate operational speed.</p>
+        </div>
+
+        <!-- Vision card -->
+        <div class="mission-card glass-card">
+          <div class="icon-header">
+            <i class="fas fa-eye text-purple"></i>
+            <h3>Our Vision</h3>
+          </div>
+          <p>To be the premier digital product engineering partner recognized globally for code execution, responsiveness, and pixel-perfect design aesthetics.</p>
+        </div>
+      </div>
+
+      <!-- Core Values -->
+      <div class="values-subgrid">
+        <div class="value-card glass-card" *ngFor="let val of values">
+          <div class="value-icon-box"><i [class]="val.icon"></i></div>
+          <h4>{{ val.title }}</h4>
+          <p>{{ val.description }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Company Journey (Horizontal Timeline) -->
+  <section class="section journey-section">
+    <div class="container">
+      <h2 class="section-title">Our Growth Journey</h2>
+      <p class="section-subtitle">How we scaled our custom framework standards year over year.</p>
+
+      <div class="horizontal-timeline">
+        <div class="timeline-trail-line"></div>
+        <div class="journey-node-item" *ngFor="let node of journey">
+          <div class="node-year-badge">{{ node.year }}</div>
+          <div class="node-connector-dot"></div>
+          <div class="node-card glass-card">
+            <h4 class="node-title">{{ node.title }}</h4>
+            <p class="node-desc">{{ node.description }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team Section (Premium profiles) -->
+  <section class="section team-section section-dark">
+    <div class="container">
+      <h2 class="section-title2">Meet Our Team</h2>
+      <p class="section-subtitle2">The product engineers and creative leads behind Finspire.</p>
+
+      <div class="team-profiles-grid">
+        <div class="team-profile-card glass-card" *ngFor="let member of teamMembers">
+          <div class="profile-image-container">
+            <img [src]="member.image" [alt]="member.name">
+            
+            <!-- Hover Social Icons overlay -->
+            <div class="profile-social-overlay">
+              <a [href]="member.socials.linkedin" target="_blank" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+              <a [href]="member.socials.github" target="_blank" class="social-icon"><i class="fab fa-github"></i></a>
+              <a [href]="member.socials.twitter" target="_blank" class="social-icon"><i class="fab fa-twitter"></i></a>
+            </div>
+          </div>
+
+          <div class="profile-info">
+            <h3 class="profile-name">{{ member.name }}</h3>
+            <span class="profile-position">{{ member.position }}</span>
+            <p class="profile-desc">{{ member.description }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="section about-cta">
+    <div class="container">
+      <div class="cta-box glass-card">
+        <h2 class="cta-title">Ready to Engineer Your Next Release?</h2>
+        <p class="cta-desc">Let us help you design, scale, and launch premium digital products.</p>
+        <a routerLink="/contact-us" class="btn btn-primary">Connect With Us</a>
+      </div>
+    </div>
+  </section>
+</div>
