@@ -26,3 +26,8 @@ app.get('/api/health', (req, res) => {
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`);
 });
+
+// Keep the process alive
+setInterval(() => {}, 1000 * 60 * 60);
+
+// Trigger nodemon restart

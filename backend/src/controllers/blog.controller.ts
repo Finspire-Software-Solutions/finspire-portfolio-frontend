@@ -19,7 +19,10 @@ export const getPublicBlogs = async (req: Request, res: Response): Promise<void>
 export const getAllBlogs = async (req: Request, res: Response): Promise<void> => {
   try {
     const blogs = await prisma.blogPost.findMany({
-      include: { author: { select: { name: true, email: true } } },
+      include: { 
+        author: { select: { name: true, email: true } },
+        reviewedBy: { select: { name: true, email: true } }
+      },
       orderBy: { createdAt: 'desc' }
     });
     res.json(blogs);
@@ -44,12 +47,26 @@ export const getMyBlogs = async (req: any, res: Response): Promise<void> => {
 // Create a blog post
 export const createBlog = async (req: any, res: Response): Promise<void> => {
   try {
-    const { title, content } = req.body;
+    const { title, slug, description, content, category, metaTitle, metaDescription, coverImage, authorId, linkedinLink } = req.body;
+    
+    // Automatically use logged in user as author, unless it's an admin setting a specific author
+    let finalAuthorId = req.user.id;
+    if ((req.user.role === 'SUPER_ADMIN' || req.user.role === 'ADMIN') && authorId) {
+      finalAuthorId = Number(authorId);
+    }
+
     const blog = await prisma.blogPost.create({
       data: {
         title,
+        slug,
+        description,
         content,
-        authorId: req.user.id,
+        coverImage,
+        category,
+        metaTitle,
+        metaDescription,
+        linkedinLink,
+        authorId: finalAuthorId,
         status: 'PENDING'
       }
     });
@@ -59,22 +76,45 @@ export const createBlog = async (req: any, res: Response): Promise<void> => {
   }
 };
 
-// Update own blog post
+// Update a blog (Author only)
 export const updateBlog = async (req: any, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    const { title, content } = req.body;
+    const { title, slug, description, content, category, metaTitle, metaDescription, coverImage, authorId, linkedinLink } = req.body;
 
-    // verify ownership
+    // Check ownership
     const existing = await prisma.blogPost.findUnique({ where: { id: Number(id) } });
-    if (!existing || existing.authorId !== req.user.id) {
-      res.status(403).json({ error: 'Not authorized to edit this blog' });
+    if (!existing) {
+      res.status(404).json({ error: 'Blog not found' });
       return;
+    }
+
+    if (existing.authorId !== req.user.id && req.user.role !== 'SUPER_ADMIN' && req.user.role !== 'ADMIN') {
+      res.status(403).json({ error: 'Forbidden' });
+      return;
+    }
+
+    // Allow admins to change author
+    let finalAuthorId = existing.authorId;
+    if ((req.user.role === 'SUPER_ADMIN' || req.user.role === 'ADMIN') && authorId) {
+      finalAuthorId = Number(authorId);
     }
 
     const blog = await prisma.blogPost.update({
       where: { id: Number(id) },
-      data: { title, content, status: 'PENDING' } // resetting status to pending on edit
+      data: { 
+        title, 
+        slug, 
+        description, 
+        content, 
+        coverImage,
+        category, 
+        metaTitle, 
+        metaDescription,
+        linkedinLink,
+        authorId: finalAuthorId,
+        status: 'PENDING' // Reset to pending after edit
+      }
     });
     res.json(blog);
   } catch (error) {
@@ -83,7 +123,7 @@ export const updateBlog = async (req: any, res: Response): Promise<void> => {
 };
 
 // Admin approve/reject blog
-export const reviewBlog = async (req: Request, res: Response): Promise<void> => {
+export const reviewBlog = async (req: any, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
     const { status } = req.body; // 'APPROVED' or 'REJECTED'
@@ -95,7 +135,10 @@ export const reviewBlog = async (req: Request, res: Response): Promise<void> => 
 
     const blog = await prisma.blogPost.update({
       where: { id: Number(id) },
-      data: { status }
+      data: { 
+        status,
+        reviewedById: req.user.id
+      }
     });
     res.json(blog);
   } catch (error) {
@@ -104,9 +147,18 @@ export const reviewBlog = async (req: Request, res: Response): Promise<void> => 
 };
 
 // Delete blog
-export const deleteBlog = async (req: Request, res: Response): Promise<void> => {
+export const deleteBlog = async (req: any, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
+
+    if (req.user.role === 'EMPLOYEE') {
+      const existing = await prisma.blogPost.findUnique({ where: { id: Number(id) } });
+      if (!existing || existing.authorId !== req.user.id) {
+        res.status(403).json({ error: 'Not authorized to delete this blog' });
+        return;
+      }
+    }
+
     await prisma.blogPost.delete({ where: { id: Number(id) } });
     res.json({ message: 'Blog deleted successfully' });
   } catch (error) {

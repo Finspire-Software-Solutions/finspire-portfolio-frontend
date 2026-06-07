@@ -44,7 +44,7 @@
 
         <div class="magazine-grid">
           <!-- Featured cover visual -->
-          <div class="magazine-visual">
+          <div class="magazine-visual" *ngIf="featuredBlog.coverImage">
             <img [src]="featuredBlog.coverImage" [alt]="featuredBlog.title">
             <span class="magazine-cat-chip">{{ featuredBlog.category }}</span>
           </div>
@@ -70,7 +70,7 @@
             </div>
 
             <div class="magazine-body-content">
-              <p class="body-p">{{ featuredBlog.content }}</p>
+              <div class="body-p" [innerHTML]="featuredBlog.content"></div>
             </div>
 
             <div class="magazine-footer-row">
@@ -97,7 +97,7 @@
       <!-- Articles Grid -->
       <div class="articles-cards-grid" [class.grid-overlay-shift]="featuredBlog">
         <article class="article-card glass-card" *ngFor="let blog of otherBlogs" (click)="selectFeatured(blog)">
-          <div class="card-visual">
+          <div class="card-visual" *ngIf="blog.coverImage">
             <img [src]="blog.coverImage" [alt]="blog.title" loading="lazy">
             <span class="card-category-badge">{{ blog.category }}</span>
           </div>

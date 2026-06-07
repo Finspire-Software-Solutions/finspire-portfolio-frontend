@@ -19,7 +19,7 @@ export class ForgotPasswordComponent {
     confirmPassword: ['', [Validators.required]]
   });
 
-  constructor(private fb: FormBuilder, private auth: AuthService, private router: Router) {}
+  constructor(private fb: FormBuilder, private auth: AuthService, private router: Router) { }
 
   togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
@@ -32,7 +32,7 @@ export class ForgotPasswordComponent {
       return;
     }
     const { email, newPassword, confirmPassword } = this.form.value;
-    
+
     if (newPassword !== confirmPassword) {
       this.error = 'Passwords do not match.';
       return;

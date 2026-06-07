@@ -3,6 +3,7 @@
 
 generator client {
   provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
@@ -33,17 +34,32 @@ model User {
   password  String
   name      String?
   role      Role      @default(EMPLOYEE)
-  projects  Project[]
-  blogs     BlogPost[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  projects       Project[]
+  blogs          BlogPost[] @relation("BlogAuthor")
+  reviewedBlogs  BlogPost[] @relation("BlogReviewer")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 }
 
 model Project {
   id          Int           @id @default(autoincrement())
   name        String
   description String?
+  category    String?
+  client      String?
+  appUrl      String?
+  year        String?
+  duration    String?
+  teamSize    String?
+  services    String?
+  tags        String?
+  challenge   String?       @db.Text
+  solution    String?       @db.Text
+  results     String?       @db.Text
+  requirements String?      @db.LongText
+  attachment  String?       @db.LongText
   status      ProjectStatus @default(IN_PROGRESS)
+  isPublished Boolean       @default(false)
   assignedTo  User?         @relation(fields: [userId], references: [id])
   userId      Int?
   createdAt   DateTime      @default(now())
@@ -51,12 +67,21 @@ model Project {
 }
 
 model BlogPost {
-  id        Int      @id @default(autoincrement())
-  title     String
-  content   String   @db.Text
-  status    Status   @default(PENDING)
-  author    User     @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id              Int      @id @default(autoincrement())
+  title           String
+  slug            String?  @unique
+  description     String?
+  content         String   @db.Text
+  coverImage      String?  @db.LongText
+  status          Status   @default(PENDING)
+  category        String?
+  metaTitle       String?
+  metaDescription String?
+  linkedinLink    String?
+  author          User     @relation("BlogAuthor", fields: [authorId], references: [id])
+  authorId        Int
+  reviewedBy      User?    @relation("BlogReviewer", fields: [reviewedById], references: [id])
+  reviewedById    Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }

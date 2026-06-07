@@ -142,9 +142,8 @@
     }
 
     .magazine-grid {
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      align-items: stretch;
+      display: flex;
+      flex-direction: column;
     }
 
     .magazine-visual {
@@ -152,10 +151,13 @@
       overflow: hidden;
       display: flex;
       background: var(--bg-secondary);
+      width: 100%;
+      height: auto;
 
       img {
         width: 100%;
-        height: 100%;
+        height: auto;
+        max-height: 500px;
         object-fit: cover;
         transition: transform 0.8s ease;
       }

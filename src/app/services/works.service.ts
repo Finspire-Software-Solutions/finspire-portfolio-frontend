@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
-import { delay, Observable, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { delay, map, Observable, of, switchMap } from 'rxjs';
+import { ProjectService } from './project.service';
 
 export interface Work {
   id: number;
@@ -25,9 +27,10 @@ export interface Work {
 })
 export class WorksService {
 
-  constructor() { }
+  constructor(private projectService: ProjectService) { }
 
-  private works: Work[] = [
+  // These are the default static works. We will merge backend projects into this.
+  private staticWorks: Work[] = [
     {
       id: 1,
       title: 'Hotel Management System',
@@ -102,24 +105,53 @@ export class WorksService {
     }
   ];
 
+  // Private helper to fetch and merge works
+  private getMergedWorks(): Observable<Work[]> {
+    return this.projectService.getPublishedProjects().pipe(
+      map(projects => {
+        const mappedProjects: Work[] = projects.map(p => ({
+          id: p.id! + 1000, // Offset IDs to avoid collision with static works
+          title: p.name,
+          category: p.category || 'Uncategorized',
+          image: p.attachment || '/assets/default-project.png',
+          excerpt: p.description || 'A detailed case study of the project.',
+          description: p.requirements || p.description || '',
+          client: p.client || p.assignedTo?.name || 'Internal',
+          appUrl: p.appUrl || '#',
+          year: p.year || new Date().getFullYear().toString(),
+          duration: p.duration || 'Ongoing',
+          teamSize: p.teamSize || '1 member',
+          services: p.services ? p.services.split(',').map(s => s.trim()) : [],
+          tags: p.tags ? p.tags.split(',').map(t => t.trim()) : [],
+          challenge: p.challenge || 'Streamlining processes and delivering efficient results.',
+          solution: p.solution || 'A custom-built solution catering specifically to these requirements.',
+          results: p.results || 'Successfully delivered the milestone objectives.'
+        }));
+        // Merge mapped backend projects with static works
+        return [...mappedProjects, ...this.staticWorks];
+      })
+    );
+  }
+
   getRecentWorks(count: number): Observable<Work[]> {
-    const recent = this.works.slice(0, count);
-    return of(recent).pipe(delay(300));
+    return this.getMergedWorks().pipe(
+      map(works => works.slice(0, count))
+    );
   }
 
   getAllWorks(): Observable<Work[]> {
-    return of(this.works).pipe(delay(500));
+    return this.getMergedWorks();
   }
 
   getWorkById(id: number): Observable<Work | undefined> {
-    const work = this.works.find(w => w.id === id);
-    return of(work).pipe(delay(200));
+    return this.getMergedWorks().pipe(
+      map(works => works.find(w => w.id === id))
+    );
   }
 
   getWorksByCategory(category: string): Observable<Work[]> {
-    const filtered = category === 'all' 
-      ? this.works 
-      : this.works.filter(w => w.category === category);
-    return of(filtered).pipe(delay(300));
+    return this.getMergedWorks().pipe(
+      map(works => category === 'all' ? works : works.filter(w => w.category === category))
+    );
   }
 }

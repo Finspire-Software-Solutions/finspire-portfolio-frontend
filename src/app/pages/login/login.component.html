@@ -2,7 +2,7 @@
   <!-- Glowing Cosmic blobs -->
   <div class="glow-orb orb-1"></div>
   <div class="glow-orb orb-2"></div>
-  
+
   <div class="particles-overlay">
     <div class="login-particle lp-1"></div>
     <div class="login-particle lp-2"></div>
@@ -30,13 +30,8 @@
         <label for="name">Full Name</label>
         <div class="input-wrapper">
           <i class="fas fa-user input-icon"></i>
-          <input 
-            id="name" 
-            type="text" 
-            formControlName="name" 
-            placeholder="John Doe" 
-            [class.has-error]="form.controls.name.touched && form.controls.name.invalid"
-          />
+          <input id="name" type="text" formControlName="name" placeholder="John Doe"
+            [class.has-error]="form.controls.name.touched && form.controls.name.invalid" />
         </div>
         <div class="error-msg" *ngIf="form.controls.name.touched && form.controls.name.invalid">
           <span *ngIf="form.controls.name.errors?.['required']">Name is required.</span>
@@ -48,12 +43,8 @@
         <label for="role">Select Role</label>
         <div class="input-wrapper">
           <i class="fas fa-id-badge input-icon"></i>
-          <select 
-            id="role" 
-            formControlName="role" 
-            class="role-select"
-            [class.has-error]="form.controls.role.touched && form.controls.role.invalid"
-          >
+          <select id="role" formControlName="role" class="role-select"
+            [class.has-error]="form.controls.role.touched && form.controls.role.invalid">
             <option value="EMPLOYEE">Employee</option>
             <option value="ADMIN">Admin</option>
             <option value="SUPER_ADMIN">Super Admin</option>
@@ -69,13 +60,8 @@
         <label for="email">Email Address</label>
         <div class="input-wrapper">
           <i class="fas fa-envelope input-icon"></i>
-          <input 
-            id="email" 
-            type="email" 
-            formControlName="email" 
-            placeholder="name@company.com" 
-            [class.has-error]="form.controls.email.touched && form.controls.email.invalid"
-          />
+          <input id="email" type="email" formControlName="email" placeholder="name@company.com"
+            [class.has-error]="form.controls.email.touched && form.controls.email.invalid" />
         </div>
         <div class="error-msg" *ngIf="form.controls.email.touched && form.controls.email.invalid">
           <span *ngIf="form.controls.email.errors?.['required']">Email is required.</span>
@@ -88,19 +74,11 @@
         <label for="password">Password</label>
         <div class="input-wrapper">
           <i class="fas fa-lock input-icon"></i>
-          <input 
-            id="password" 
-            [type]="showPassword ? 'text' : 'password'" 
-            formControlName="password" 
-            placeholder="••••••••" 
-            [class.has-error]="form.controls.password.touched && form.controls.password.invalid"
-          />
-          <button 
-            type="button" 
-            class="password-toggle-btn" 
-            (click)="togglePasswordVisibility()" 
-            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
-          >
+          <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password"
+            placeholder="••••••••"
+            [class.has-error]="form.controls.password.touched && form.controls.password.invalid" />
+          <button type="button" class="password-toggle-btn" (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
             <i class="fas" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
           </button>
         </div>
@@ -115,13 +93,9 @@
         <label for="confirmPassword">Confirm Password</label>
         <div class="input-wrapper">
           <i class="fas fa-lock input-icon"></i>
-          <input 
-            id="confirmPassword" 
-            [type]="showPassword ? 'text' : 'password'" 
-            formControlName="confirmPassword" 
-            placeholder="••••••••" 
-            [class.has-error]="form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid"
-          />
+          <input id="confirmPassword" [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword"
+            placeholder="••••••••"
+            [class.has-error]="form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid" />
         </div>
         <div class="error-msg" *ngIf="form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid">
           <span *ngIf="form.controls.confirmPassword.errors?.['required']">Confirm password is required.</span>

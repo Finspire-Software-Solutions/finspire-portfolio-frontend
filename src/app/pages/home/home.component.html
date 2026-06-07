@@ -257,10 +257,10 @@
     <h2 class="section-title">Client Success Stories</h2>
     <p class="section-subtitle">Read what our clients say about partnering with Finspire.</p>
 
-    <div class="testimonial-slider-wrapper">
+    <div class="testimonial-slider-wrapper" *ngIf="testimonials.length > 0">
       <div class="testimonial-card glass-card">
         <div class="quote-icon"><i class="fas fa-quote-left"></i></div>
-        <p class="quote-text">"{{ testimonials[activeTestimonial].quote }}"</p>
+        <p class="quote-text">"{{ testimonials[activeTestimonial]?.quote }}"</p>
         
         <div class="testimonial-author">
           <div class="author-details">

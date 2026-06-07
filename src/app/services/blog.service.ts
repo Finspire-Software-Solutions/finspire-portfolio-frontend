@@ -5,10 +5,18 @@ import { Observable } from 'rxjs';
 export interface BlogPost {
   id?: number;
   title: string;
+  slug?: string;
+  description?: string;
   content: string;
+  coverImage?: string;
   status?: 'PENDING' | 'APPROVED' | 'REJECTED';
+  category?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  linkedinLink?: string;
   author?: { name: string; email?: string };
   authorId?: number;
+  reviewedBy?: { name: string; email?: string };
   createdAt?: string;
   updatedAt?: string;
 }

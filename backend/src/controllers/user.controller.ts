@@ -69,9 +69,29 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
 export const deleteUser = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    await prisma.user.delete({ where: { id: Number(id) } });
+    const userId = Number(id);
+
+    // Remove user from projects
+    await prisma.project.updateMany({
+      where: { userId },
+      data: { userId: null }
+    });
+
+    // Remove user as reviewer from blogs
+    await prisma.blogPost.updateMany({
+      where: { reviewedById: userId },
+      data: { reviewedById: null }
+    });
+
+    // Delete blogs authored by this user
+    await prisma.blogPost.deleteMany({
+      where: { authorId: userId }
+    });
+
+    await prisma.user.delete({ where: { id: userId } });
     res.json({ message: 'User deleted successfully' });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ error: 'Failed to delete user' });
   }
 };

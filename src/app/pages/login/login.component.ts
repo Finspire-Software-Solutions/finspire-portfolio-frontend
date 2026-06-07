@@ -22,7 +22,7 @@ export class LoginComponent {
     role: ['EMPLOYEE', [Validators.required]]
   });
 
-  constructor(private fb: FormBuilder, private auth: AuthService, private router: Router) {}
+  constructor(private fb: FormBuilder, private auth: AuthService, private router: Router) { }
 
   togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
@@ -48,9 +48,9 @@ export class LoginComponent {
       this.form.markAllAsTouched();
       return;
     }
-    
+
     const { name, email, password, confirmPassword, role } = this.form.value;
-    
+
     if (!this.isLoginMode && password !== confirmPassword) {
       this.error = 'Passwords do not match.';
       return;

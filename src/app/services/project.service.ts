@@ -9,6 +9,20 @@ export interface Project {
   status?: 'IN_PROGRESS' | 'COMPLETED' | 'ON_HOLD';
   userId?: number | null;
   assignedTo?: { name: string; email: string };
+  requirements?: string;
+  attachment?: string;
+  isPublished?: boolean;
+  category?: string;
+  client?: string;
+  appUrl?: string;
+  year?: string;
+  duration?: string;
+  teamSize?: string;
+  services?: string;
+  tags?: string;
+  challenge?: string;
+  solution?: string;
+  results?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -19,6 +33,10 @@ export class ProjectService {
 
   getAllProjects(): Observable<Project[]> {
     return this.http.get<Project[]>(this.apiUrl);
+  }
+
+  getPublishedProjects(): Observable<Project[]> {
+    return this.http.get<Project[]>(`${this.apiUrl}/published`);
   }
 
   getMyProjects(): Observable<Project[]> {

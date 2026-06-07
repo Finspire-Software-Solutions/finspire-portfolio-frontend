@@ -23,11 +23,12 @@ router.use(authenticateToken);
 router.get('/my-blogs', getMyBlogs);
 router.post('/', createBlog);
 router.put('/:id', updateBlog);
-router.delete('/my-blogs/:id', deleteBlog);
 
 // Admin/SuperAdmin routes
 router.get('/', requireRole(['ADMIN', 'SUPER_ADMIN']), getAllBlogs);
 router.put('/:id/review', requireRole(['ADMIN', 'SUPER_ADMIN']), reviewBlog);
-router.delete('/:id', requireRole(['ADMIN', 'SUPER_ADMIN']), deleteBlog);
+
+// Unified delete route
+router.delete('/:id', deleteBlog);
 
 export default router;

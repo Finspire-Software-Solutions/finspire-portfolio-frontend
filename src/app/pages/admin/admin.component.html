@@ -4,12 +4,12 @@
       <h3>Finspire Admin</h3>
       <p class="role-badge">{{ role }}</p>
     </div>
-    
+
     <nav class="nav-menu">
       <a [class.active]="activeTab === 'dashboard'" (click)="switchTab('dashboard')">
         <i class="fas fa-home"></i> Dashboard
       </a>
-      
+
       <!-- Super Admin / Admin Only -->
       <ng-container *ngIf="role === 'SUPER_ADMIN' || role === 'ADMIN'">
         <a [class.active]="activeTab === 'users'" (click)="switchTab('users')" *ngIf="role === 'SUPER_ADMIN'">
@@ -21,6 +21,9 @@
         <a [class.active]="activeTab === 'blogs_review'" (click)="switchTab('blogs_review')">
           <i class="fas fa-file-alt"></i> Review Blogs
         </a>
+        <a [class.active]="activeTab === 'manage_reviews'" (click)="switchTab('manage_reviews')">
+          <i class="fas fa-star"></i> Manage Reviews
+        </a>
       </ng-container>
 
       <!-- Employee Only -->
@@ -29,7 +32,7 @@
           <i class="fas fa-file-alt"></i> My Blogs
         </a>
       </ng-container>
-      
+
       <a class="logout-btn" (click)="logout()">
         <i class="fas fa-sign-out-alt"></i> Logout
       </a>
@@ -42,7 +45,7 @@
     </header>
 
     <div class="dashboard-content" [ngSwitch]="activeTab">
-      
+
       <!-- DASHBOARD TAB -->
       <div *ngSwitchCase="'dashboard'">
         <div class="stats-grid">
@@ -57,6 +60,10 @@
           <div class="stat-card">
             <h3>Blogs</h3>
             <p class="stat-val">{{ blogs.length }}</p>
+          </div>
+          <div class="stat-card">
+            <h3>Reviews</h3>
+            <p class="stat-val">{{ reviews.length }}</p>
           </div>
         </div>
       </div>
@@ -83,11 +90,13 @@
               <td>{{ user.email }}</td>
               <td><span class="role-badge sm">{{ user.role }}</span></td>
               <td>
-                <button class="btn btn-sm btn-outline">Edit</button>
+                <button class="btn btn-sm btn-outline" (click)="editUser(user)">Edit</button>
+                <button class="btn btn-sm btn-danger ml-2" (click)="deleteUser(user.id)">Delete</button>
               </td>
             </tr>
           </tbody>
         </table>
+
       </div>
 
       <!-- PROJECTS TAB (Admin) -->
@@ -102,6 +111,7 @@
               <th>Name</th>
               <th>Status</th>
               <th>Assigned To</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -109,6 +119,14 @@
               <td>{{ p.name }}</td>
               <td><span class="status-badge" [ngClass]="p.status | lowercase">{{ p.status }}</span></td>
               <td>{{ p.assignedTo?.name || 'Unassigned' }}</td>
+              <td>
+                <button class="btn btn-sm" [ngClass]="p.isPublished ? 'btn-success' : 'btn-outline'"
+                  (click)="togglePublishProject(p)">
+                  {{ p.isPublished ? 'Published' : 'Publish' }}
+                </button>
+                <button class="btn btn-sm btn-outline ml-2" (click)="editProject(p)">Edit</button>
+                <button class="btn btn-sm btn-danger ml-2" (click)="deleteProject(p.id!)">Delete</button>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -128,6 +146,42 @@
         </div>
       </div>
 
+      <!-- MANAGE REVIEWS TAB (Admin) -->
+      <div *ngSwitchCase="'manage_reviews'">
+        <div class="section-header">
+          <h3>Manage Reviews</h3>
+          <button class="btn btn-primary" (click)="createDummyReview()">Add New Review</button>
+        </div>
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>Author</th>
+              <th>Role</th>
+              <th>Logo</th>
+              <th>Quote</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of reviews; let i = index">
+              <td>{{ r.author }}</td>
+              <td>{{ r.role }}</td>
+              <td>{{ r.logo }}</td>
+              <td style="max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.quote
+                }}</td>
+              <td>
+                <button class="btn btn-sm" [ngClass]="r.isPublished ? 'btn-success' : 'btn-outline'"
+                  (click)="togglePublishReview(i)">
+                  {{ r.isPublished ? 'Published' : 'Publish' }}
+                </button>
+                <button class="btn btn-sm btn-outline ml-2" (click)="editReview(r, i)">Edit</button>
+                <button class="btn btn-sm btn-danger ml-2" (click)="deleteReview(i)">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <!-- REVIEW BLOGS TAB (Admin) -->
       <div *ngSwitchCase="'blogs_review'">
         <div class="section-header">
@@ -137,19 +191,42 @@
           <thead>
             <tr>
               <th>Title</th>
-              <th>Author</th>
+              <th>Created By</th>
+              <th>Reviewed By</th>
               <th>Status</th>
+              <th>Review</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let b of blogs">
               <td>{{ b.title }}</td>
-              <td>{{ b.author?.name || 'Unknown' }}</td>
+              <td>
+                <div>{{ b.author?.name || 'Unknown' }}</div>
+                <div style="font-size: 0.8rem; color: #666;">{{ b.author?.email }}</div>
+              </td>
+              <td>
+                <div *ngIf="b.reviewedBy">{{ b.reviewedBy.name || b.reviewedBy.email }}</div>
+                <div *ngIf="!b.reviewedBy" style="color: #999; font-style: italic;">Pending</div>
+              </td>
               <td><span class="status-badge" [ngClass]="b.status | lowercase">{{ b.status }}</span></td>
               <td>
-                <button *ngIf="b.status === 'PENDING'" class="btn btn-sm btn-success" (click)="approveBlog(b.id)">Approve</button>
-                <button *ngIf="b.status === 'PENDING'" class="btn btn-sm btn-danger ml-2" (click)="rejectBlog(b.id)">Reject</button>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                  <button *ngIf="b.status === 'PENDING'" class="btn btn-sm btn-success"
+                    (click)="approveBlog(b.id)">Approve</button>
+                  <button *ngIf="b.status === 'PENDING'" class="btn btn-sm btn-warning"
+                    (click)="rejectBlog(b.id)">Reject</button>
+                  <span *ngIf="b.status !== 'PENDING'"
+                    style="color: #999; font-size: 0.85rem; font-style: italic;">Reviewed</span>
+                </div>
+              </td>
+              <td>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                  <button *ngIf="role === 'SUPER_ADMIN' || role === 'ADMIN'" class="btn btn-sm btn-outline"
+                    (click)="editDummyBlog(b)">Edit</button>
+                  <button *ngIf="role === 'SUPER_ADMIN' || role === 'ADMIN'" class="btn btn-sm btn-danger"
+                    (click)="deleteBlog(b.id)">Delete</button>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -175,7 +252,8 @@
               <td>{{ b.title }}</td>
               <td><span class="status-badge" [ngClass]="b.status | lowercase">{{ b.status }}</span></td>
               <td>
-                <button class="btn btn-sm btn-outline" (click)="editDummyBlog()">Edit</button>
+                <button class="btn btn-sm btn-outline" (click)="editDummyBlog(b)">Edit</button>
+                <button class="btn btn-sm btn-danger ml-2" (click)="deleteBlog(b.id)">Delete</button>
               </td>
             </tr>
           </tbody>
@@ -185,13 +263,15 @@
       <!-- CREATE BLOG TAB -->
       <div *ngSwitchCase="'create_blog'" class="create-blog-view">
         <div class="create-blog-header">
-          <a class="back-link-btn" (click)="switchTab('my_blogs')">
+          <a class="back-link-btn"
+            (click)="switchTab(role === 'SUPER_ADMIN' || role === 'ADMIN' ? 'blogs_review' : 'my_blogs')">
             <i class="fas fa-arrow-left"></i> Back to Posts
           </a>
           <div class="action-buttons">
-            <button class="btn btn-outline" (click)="switchTab('my_blogs')">Cancel</button>
-            <button class="btn btn-primary" (click)="switchTab('my_blogs')">
-              <i class="fas fa-save"></i> Create Post
+            <button class="btn btn-outline"
+              (click)="switchTab(role === 'SUPER_ADMIN' || role === 'ADMIN' ? 'blogs_review' : 'my_blogs')">Cancel</button>
+            <button class="btn btn-primary" (click)="submitPost()">
+              <i class="fas fa-save"></i> Save Post
             </button>
           </div>
         </div>
@@ -202,20 +282,26 @@
             <div class="admin-card post-details-card">
               <div class="form-group">
                 <label>Title</label>
-                <input type="text" class="admin-input" placeholder="Enter post title">
+                <input type="text" class="admin-input" placeholder="Enter post title" [(ngModel)]="newBlog.title">
               </div>
               <div class="form-group">
                 <label>Slug</label>
                 <div class="slug-input-wrapper">
                   <span class="slug-prefix">/blog/</span>
-                  <input type="text" class="admin-input" placeholder="post-url-slug">
+                  <input type="text" class="admin-input" placeholder="post-url-slug" [(ngModel)]="newBlog.slug">
                 </div>
                 <small class="hint-text">Editable URL slug. Keep it short, lowercase, and hyphen-separated.</small>
               </div>
               <div class="form-group">
                 <label>Description</label>
-                <textarea class="admin-input" placeholder="Brief summary of the post..." rows="3"></textarea>
-                <small class="char-count">0/500</small>
+                <textarea class="admin-input" placeholder="Brief summary of the post..." rows="3"
+                  [(ngModel)]="newBlog.description"></textarea>
+                <small class="char-count">{{ newBlog.description?.length || 0 }}/500</small>
+              </div>
+              <div class="form-group">
+                <label>LinkedIn Link</label>
+                <input type="text" class="admin-input" placeholder="https://linkedin.com/in/your-profile"
+                  [(ngModel)]="newBlog.linkedinLink">
               </div>
             </div>
 
@@ -243,53 +329,69 @@
                   </div>
                 </div>
                 <div class="editor-toolbar">
-                  <select class="admin-select select-sm" (change)="formatText('formatBlock', $any($event.target).value)">
+                  <select class="admin-select select-sm"
+                    (change)="formatText('formatBlock', $any($event.target).value)">
                     <option value="p">Normal</option>
                     <option value="h1">Heading 1</option>
                     <option value="h2">Heading 2</option>
                     <option value="h3">Heading 3</option>
                   </select>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('bold')"><i class="fas fa-bold"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('italic')"><i class="fas fa-italic"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('underline')"><i class="fas fa-underline"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('strikeThrough')"><i class="fas fa-strikethrough"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('insertOrderedList')"><i class="fas fa-list-ol"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('insertUnorderedList')"><i class="fas fa-list-ul"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('formatBlock', 'blockquote')"><i class="fas fa-quote-right"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('insertHTML', '<code></code>')"><i class="fas fa-code"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('createLink')"><i class="fas fa-link"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('insertImage')"><i class="fas fa-image"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('justifyLeft')"><i class="fas fa-align-left"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('removeFormat')"><i class="fas fa-remove-format"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('bold')"><i
+                      class="fas fa-bold"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('italic')"><i
+                      class="fas fa-italic"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('underline')"><i
+                      class="fas fa-underline"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('strikeThrough')"><i
+                      class="fas fa-strikethrough"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('insertOrderedList')"><i
+                      class="fas fa-list-ol"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('insertUnorderedList')"><i
+                      class="fas fa-list-ul"></i></button>
+                  <button type="button"
+                    (mousedown)="$event.preventDefault(); formatText('formatBlock', 'blockquote')"><i
+                      class="fas fa-quote-right"></i></button>
+                  <button type="button"
+                    (mousedown)="$event.preventDefault(); formatText('insertHTML', '<code></code>')"><i
+                      class="fas fa-code"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('createLink')"><i
+                      class="fas fa-link"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('insertImage')"><i
+                      class="fas fa-image"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('justifyLeft')"><i
+                      class="fas fa-align-left"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('removeFormat')"><i
+                      class="fas fa-remove-format"></i></button>
                 </div>
-                <div class="editor-textarea" contenteditable="true" style="min-height: 150px; padding: 12px; outline: none; overflow-y: auto;">Write your content...</div>
+                <div #blogEditor class="editor-textarea" contenteditable="true"
+                  style="min-height: 150px; padding: 12px; outline: none; overflow-y: auto;">Write your content...</div>
               </div>
             </div>
           </div>
 
           <!-- Right Column -->
           <div class="side-column">
-            
-            <div class="admin-card">
+
+            <div class="admin-card" *ngIf="false">
               <h3 class="card-title">PUBLISH</h3>
               <div class="form-group">
                 <label>Status</label>
-                <select class="admin-select">
-                  <option>Draft</option>
-                  <option>Published</option>
+                <select class="admin-select" [(ngModel)]="newBlog.status">
+                  <option value="Draft">Draft</option>
+                  <option value="Published">Published</option>
                 </select>
               </div>
               <div class="toggle-group">
                 <span>Publish</span>
                 <label class="switch">
-                  <input type="checkbox">
+                  <input type="checkbox" [(ngModel)]="newBlog.isPublished">
                   <span class="slider round"></span>
                 </label>
               </div>
               <div class="toggle-group">
                 <span>Show in Footer</span>
                 <label class="switch">
-                  <input type="checkbox">
+                  <input type="checkbox" [(ngModel)]="newBlog.showInFooter">
                   <span class="slider round"></span>
                 </label>
               </div>
@@ -298,13 +400,14 @@
             <div class="admin-card">
               <h3 class="card-title">CATEGORIES</h3>
               <div class="form-group">
-                <select class="admin-select">
-                  <option>Select category</option>
+                <select class="admin-select" [(ngModel)]="newBlog.category">
+                  <option value="">Select category</option>
+                  <option *ngFor="let cat of availableCategories" [value]="cat">{{ cat }}</option>
                 </select>
               </div>
               <div class="create-category-wrapper">
-                <input type="text" class="admin-input" placeholder="Create new category">
-                <button class="btn btn-outline btn-sm">Create</button>
+                <input type="text" class="admin-input" placeholder="Create new category" [(ngModel)]="newCategoryName">
+                <button class="btn btn-outline btn-sm" (click)="addCategory()">Create</button>
               </div>
             </div>
 
@@ -312,30 +415,47 @@
               <h3 class="card-title">SEO</h3>
               <div class="form-group">
                 <label>Meta Title</label>
-                <input type="text" class="admin-input" placeholder="SEO title">
-                <small class="char-count">0/100</small>
+                <input type="text" class="admin-input" placeholder="SEO title" [(ngModel)]="newBlog.metaTitle">
+                <small class="char-count">{{ newBlog.metaTitle?.length || 0 }}/100</small>
               </div>
               <div class="form-group">
                 <label>Meta Description</label>
-                <textarea class="admin-input" placeholder="SEO description" rows="3"></textarea>
-                <small class="char-count">0/300</small>
+                <textarea class="admin-input" placeholder="SEO description" rows="3"
+                  [(ngModel)]="newBlog.metaDescription"></textarea>
+                <small class="char-count">{{ newBlog.metaDescription?.length || 0 }}/300</small>
               </div>
             </div>
 
-            <div class="admin-card">
+            <div class="admin-card" *ngIf="role === 'SUPER_ADMIN' || role === 'ADMIN'">
               <h3 class="card-title">AUTHOR</h3>
-              <select class="admin-select">
-                <option>Select an author</option>
+              <select class="admin-select" [(ngModel)]="newBlog.authorId">
+                <option [ngValue]="null">Select an author</option>
+                <option *ngFor="let user of users" [value]="user.id">{{ user.name }} ({{ user.email }})</option>
               </select>
             </div>
 
             <div class="admin-card">
               <h3 class="card-title">COVER IMAGE</h3>
               <p class="upload-hint">Recommended: 1200x630px</p>
-              <div class="upload-area">
-                <i class="fas fa-image upload-icon"></i>
-                <p>Click to upload</p>
-                <small>Max size: 5MB • PNG, JPG, WEBP</small>
+              <div class="upload-area" (click)="fileInput.click()"
+                style="cursor: pointer; position: relative; overflow: hidden;">
+                <input type="file" #fileInput (change)="onFileSelected($event)"
+                  accept="image/png, image/jpeg, image/webp" style="display: none;">
+
+                <ng-container *ngIf="!newBlog.coverImage">
+                  <i class="fas fa-image upload-icon"></i>
+                  <p>Click to upload</p>
+                  <small>Max size: 5MB • PNG, JPG, WEBP</small>
+                </ng-container>
+
+                <ng-container *ngIf="newBlog.coverImage">
+                  <img [src]="newBlog.coverImage"
+                    style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0;">
+                  <div
+                    style="position: absolute; bottom: 10px; background: rgba(0,0,0,0.6); color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; z-index: 10;">
+                    Click to change image
+                  </div>
+                </ng-container>
               </div>
             </div>
 
@@ -351,7 +471,7 @@
           </a>
           <div class="action-buttons">
             <button class="btn btn-outline" (click)="switchTab('projects')">Cancel</button>
-            <button class="btn btn-primary" (click)="switchTab('projects')">
+            <button class="btn btn-primary" (click)="submitProject()">
               <i class="fas fa-save"></i> Create Project
             </button>
           </div>
@@ -363,12 +483,13 @@
             <div class="admin-card post-details-card">
               <div class="form-group">
                 <label>Project Name</label>
-                <input type="text" class="admin-input" placeholder="Enter project name">
+                <input type="text" class="admin-input" placeholder="Enter project name" [(ngModel)]="newProject.name">
               </div>
               <div class="form-group">
                 <label>Description</label>
-                <textarea class="admin-input" placeholder="Brief summary of the project..." rows="3"></textarea>
-                <small class="char-count">0/500</small>
+                <textarea class="admin-input" placeholder="Brief summary of the project..." rows="3"
+                  [(ngModel)]="newProject.description"></textarea>
+                <small class="char-count">{{ newProject.description?.length || 0 }}/500</small>
               </div>
             </div>
 
@@ -385,36 +506,112 @@
                   </div>
                 </div>
                 <div class="editor-toolbar">
-                  <select class="admin-select select-sm" (change)="formatText('formatBlock', $any($event.target).value)">
+                  <select class="admin-select select-sm"
+                    (change)="formatText('formatBlock', $any($event.target).value)">
                     <option value="p">Normal</option>
                     <option value="h1">Heading 1</option>
                     <option value="h2">Heading 2</option>
                     <option value="h3">Heading 3</option>
                   </select>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('bold')"><i class="fas fa-bold"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('italic')"><i class="fas fa-italic"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('underline')"><i class="fas fa-underline"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('strikeThrough')"><i class="fas fa-strikethrough"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('insertOrderedList')"><i class="fas fa-list-ol"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('insertUnorderedList')"><i class="fas fa-list-ul"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('createLink')"><i class="fas fa-link"></i></button>
-                  <button type="button" (mousedown)="$event.preventDefault(); formatText('insertImage')"><i class="fas fa-image"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('bold')"><i
+                      class="fas fa-bold"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('italic')"><i
+                      class="fas fa-italic"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('underline')"><i
+                      class="fas fa-underline"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('strikeThrough')"><i
+                      class="fas fa-strikethrough"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('insertOrderedList')"><i
+                      class="fas fa-list-ol"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('insertUnorderedList')"><i
+                      class="fas fa-list-ul"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('createLink')"><i
+                      class="fas fa-link"></i></button>
+                  <button type="button" (mousedown)="$event.preventDefault(); formatText('insertImage')"><i
+                      class="fas fa-image"></i></button>
                 </div>
-                <div class="editor-textarea" contenteditable="true" style="min-height: 250px; padding: 12px; outline: none; overflow-y: auto;">Write the detailed project requirements...</div>
+                <div #projectEditor class="editor-textarea" contenteditable="true"
+                  style="min-height: 250px; padding: 12px; outline: none; overflow-y: auto;">Write the detailed project
+                  requirements...</div>
               </div>
             </div>
+
+            <div class="content-sections-header" style="margin-top: 32px;">
+              <h3>PORTFOLIO DETAILS (Public)</h3>
+            </div>
+
+            <div class="admin-card">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                  <label>Category</label>
+                  <input type="text" class="admin-input" placeholder="e.g., Web Development"
+                    [(ngModel)]="newProject.category">
+                </div>
+                <div class="form-group">
+                  <label>Client</label>
+                  <input type="text" class="admin-input" placeholder="e.g., Mr. Theepan"
+                    [(ngModel)]="newProject.client">
+                </div>
+                <div class="form-group">
+                  <label>App URL</label>
+                  <input type="text" class="admin-input" placeholder="e.g., https://grandpittu.lk"
+                    [(ngModel)]="newProject.appUrl">
+                </div>
+                <div class="form-group">
+                  <label>Completed Year</label>
+                  <input type="text" class="admin-input" placeholder="e.g., 2024" [(ngModel)]="newProject.year">
+                </div>
+                <div class="form-group">
+                  <label>Duration</label>
+                  <input type="text" class="admin-input" placeholder="e.g., 6 months" [(ngModel)]="newProject.duration">
+                </div>
+                <div class="form-group">
+                  <label>Team Size</label>
+                  <input type="text" class="admin-input" placeholder="e.g., 2 members"
+                    [(ngModel)]="newProject.teamSize">
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-top: 20px;">
+                <label>Services (Comma separated)</label>
+                <input type="text" class="admin-input" placeholder="e.g., Web Development, UI/UX Design, Backend API"
+                  [(ngModel)]="newProject.services">
+              </div>
+              <div class="form-group">
+                <label>Tech Stack / Tags (Comma separated)</label>
+                <input type="text" class="admin-input" placeholder="e.g., React.js, Spring Boot, MySQL"
+                  [(ngModel)]="newProject.tags">
+              </div>
+
+              <div class="form-group" style="margin-top: 20px;">
+                <label>The Challenge</label>
+                <textarea class="admin-input" placeholder="What was the problem?" rows="3"
+                  [(ngModel)]="newProject.challenge"></textarea>
+              </div>
+              <div class="form-group">
+                <label>The Solution</label>
+                <textarea class="admin-input" placeholder="How did we solve it?" rows="3"
+                  [(ngModel)]="newProject.solution"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Business Results</label>
+                <textarea class="admin-input" placeholder="What was the outcome?" rows="3"
+                  [(ngModel)]="newProject.results"></textarea>
+              </div>
+            </div>
+
           </div>
 
           <!-- Right Column -->
           <div class="side-column">
-            
+
             <div class="admin-card">
               <h3 class="card-title">PROJECT STATUS</h3>
               <div class="form-group">
-                <select class="admin-select">
-                  <option>IN_PROGRESS</option>
-                  <option>COMPLETED</option>
-                  <option>ON_HOLD</option>
+                <select class="admin-select" [(ngModel)]="newProject.status">
+                  <option value="IN_PROGRESS">IN_PROGRESS</option>
+                  <option value="COMPLETED">COMPLETED</option>
+                  <option value="ON_HOLD">ON_HOLD</option>
                 </select>
               </div>
             </div>
@@ -423,20 +620,33 @@
               <h3 class="card-title">ASSIGNMENT</h3>
               <div class="form-group">
                 <label>Assigned To</label>
-                <select class="admin-select">
-                  <option>Select Employee</option>
-                  <option *ngFor="let u of users" [value]="u.id">{{ u.name }} ({{ u.email }})</option>
+                <select class="admin-select" [(ngModel)]="newProject.userId">
+                  <option [ngValue]="null">Select Employee</option>
+                  <option *ngFor="let user of users" [value]="user.id">{{ user.name }} ({{ user.email }})</option>
                 </select>
               </div>
             </div>
 
             <div class="admin-card">
               <h3 class="card-title">ATTACHMENTS</h3>
-              <p class="upload-hint">Upload requirements, assets, or design files.</p>
-              <div class="upload-area">
-                <i class="fas fa-file-upload upload-icon"></i>
-                <p>Click to upload</p>
-                <small>Max size: 25MB • PDF, ZIP, PNG, JPG</small>
+              <p class="hint-text mb-3">Upload requirements, assets, or design files.</p>
+
+              <div class="upload-area" (click)="projectFileInput.click()">
+                <input type="file" #projectFileInput hidden (change)="onProjectFileSelected($event)">
+                <div class="upload-content" *ngIf="!newProject.attachment">
+                  <div class="upload-icon">
+                    <i class="fas fa-file-upload"></i>
+                  </div>
+                  <p>Click to upload</p>
+                  <small>Max size: 25MB • PDF, ZIP, PNG, JPG</small>
+                </div>
+                <div class="upload-content" *ngIf="newProject.attachment">
+                  <div class="upload-icon" style="color: #4CAF50;">
+                    <i class="fas fa-check-circle"></i>
+                  </div>
+                  <p>File Attached!</p>
+                  <small>Click to replace</small>
+                </div>
               </div>
             </div>
 
@@ -444,6 +654,138 @@
         </div>
       </div>
 
+      <!-- CREATE REVIEW TAB -->
+      <div *ngSwitchCase="'create_review'" class="create-blog-view">
+        <div class="create-blog-header">
+          <a class="back-link-btn" (click)="switchTab('manage_reviews')">
+            <i class="fas fa-arrow-left"></i> Back to Reviews
+          </a>
+          <div class="action-buttons">
+            <button class="btn btn-outline" (click)="switchTab('manage_reviews')">Cancel</button>
+            <button class="btn btn-primary" (click)="submitReview()">
+              <i class="fas fa-save"></i> Save Review
+            </button>
+          </div>
+        </div>
+
+        <div class="create-blog-grid" style="grid-template-columns: 1fr; max-width: 800px; margin: 0 auto;">
+          <div class="main-column">
+            <div class="admin-card post-details-card">
+              <div class="form-group">
+                <label>Author</label>
+                <input type="text" class="admin-input" placeholder="e.g., Sarah Jenkins" [(ngModel)]="newReview.author">
+              </div>
+              <div class="form-group">
+                <label>Role</label>
+                <input type="text" class="admin-input" placeholder="e.g., CTO, CloudScale Inc"
+                  [(ngModel)]="newReview.role">
+              </div>
+              <div class="form-group">
+                <label>Logo</label>
+                <input type="text" class="admin-input" placeholder="e.g., CloudScale" [(ngModel)]="newReview.logo">
+              </div>
+              <div class="form-group">
+                <label>Quote</label>
+                <textarea class="admin-input" placeholder="Enter review quote..." rows="5"
+                  [(ngModel)]="newReview.quote"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
   </main>
+</div>
+
+<!-- GLOBAL MODALS -->
+
+<!-- Edit User Modal -->
+<div class="modal-overlay" *ngIf="showEditUserModal">
+  <div class="modal-content">
+    <h3>Edit Role for {{ editingUser?.name }}</h3>
+    <p style="margin-bottom: 16px; color: #666; font-size: 0.9rem;">Current Email: {{ editingUser?.email }}</p>
+    <div class="form-group">
+      <label>Role</label>
+      <select class="admin-select" [(ngModel)]="selectedRoleForEdit" style="width: 100%;">
+        <option value="EMPLOYEE">EMPLOYEE</option>
+        <option value="ADMIN">ADMIN</option>
+        <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" (click)="cancelEditUser()">Cancel</button>
+      <button class="btn btn-primary" (click)="saveUserRole()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete User Modal -->
+<div class="modal-overlay" *ngIf="showDeleteUserModal">
+  <div class="modal-content" style="max-width: 350px;">
+    <h3 style="color: #dc2626;">Confirm Deletion</h3>
+    <p style="margin-bottom: 24px; color: #4b5563; font-size: 0.95rem;">
+      Are you sure you want to permanently delete this user? This action cannot be undone.
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" (click)="cancelDeleteUser()">Cancel</button>
+      <button class="btn btn-danger" (click)="confirmDeleteUser()">Delete User</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Blog Modal -->
+<div class="modal-overlay" *ngIf="showDeleteBlogModal">
+  <div class="modal-content" style="max-width: 350px;">
+    <h3 style="color: #dc2626;">Confirm Deletion</h3>
+    <p style="margin-bottom: 24px; color: #4b5563; font-size: 0.95rem;">
+      Are you sure you want to permanently delete this blog post? This action cannot be undone.
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" (click)="cancelDeleteBlog()">Cancel</button>
+      <button class="btn btn-danger" (click)="confirmDeleteBlog()">Delete Blog</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Project Modal -->
+<div class="modal-overlay" *ngIf="showDeleteProjectModal">
+  <div class="modal-content" style="max-width: 350px;">
+    <h3 style="color: #dc2626;">Confirm Deletion</h3>
+    <p style="margin-bottom: 24px; color: #4b5563; font-size: 0.95rem;">
+      Are you sure you want to permanently delete this project? This action cannot be undone.
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" (click)="cancelDeleteProject()">Cancel</button>
+      <button class="btn btn-danger" (click)="confirmDeleteProject()">Delete Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Review Modal -->
+<div class="modal-overlay" *ngIf="showDeleteReviewModal">
+  <div class="modal-content" style="max-width: 350px;">
+    <h3 style="color: #dc2626;">Confirm Deletion</h3>
+    <p style="margin-bottom: 24px; color: #4b5563; font-size: 0.95rem;">
+      Are you sure you want to permanently delete this review? This action cannot be undone.
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" (click)="cancelDeleteReview()">Cancel</button>
+      <button class="btn btn-danger" (click)="confirmDeleteReview()">Delete Review</button>
+    </div>
+  </div>
+</div>
+
+<!-- Publish Project Modal -->
+<div class="modal-overlay" *ngIf="showPublishProjectModal">
+  <div class="modal-content" style="max-width: 350px;">
+    <h3 style="color: #4338ca;">Confirm Action</h3>
+    <p style="margin-bottom: 24px; color: #4b5563; font-size: 0.95rem;">
+      Are you sure you want to {{ publishAction | lowercase }} this project?
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" (click)="cancelPublishProject()">Cancel</button>
+      <button class="btn btn-primary" (click)="confirmPublishProject()">{{ publishAction }}</button>
+    </div>
+  </div>
 </div>

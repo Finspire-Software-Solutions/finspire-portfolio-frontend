@@ -1,7 +1,13 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 
-const connectionString = process.env['DATABASE_URL'] || 'mysql://root:password@localhost:3306/admin_db';
-const adapter = new PrismaMariaDb(connectionString);
+const adapter = new PrismaMariaDb({
+  host: '13.233.67.104',
+  port: 3306,
+  user: 'finspire',
+  password: 'finspire@1234',
+  database: 'finspire',
+  connectionLimit: 5
+});
 
 export const prisma = new PrismaClient({ adapter });

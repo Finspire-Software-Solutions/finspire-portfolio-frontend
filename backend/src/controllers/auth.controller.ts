@@ -92,7 +92,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
           secret,
           { expiresIn: '24h' }
         );
-        
+
         res.json({
           message: 'Dummy login successful',
           token,
@@ -138,6 +138,36 @@ export const login = async (req: Request, res: Response): Promise<void> => {
         role: user.role
       }
     });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+export const resetPassword = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { email, newPassword } = req.body;
+
+    if (!email || !newPassword) {
+      res.status(400).json({ error: 'Email and new password are required' });
+      return;
+    }
+
+    const user = await prisma.user.findUnique({ where: { email } });
+
+    if (!user) {
+      res.status(404).json({ error: 'User not found' });
+      return;
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    await prisma.user.update({
+      where: { email },
+      data: { password: hashedPassword }
+    });
+
+    res.json({ message: 'Password reset successful' });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Internal server error' });

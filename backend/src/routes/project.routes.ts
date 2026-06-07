@@ -1,9 +1,12 @@
 import { Router } from 'express';
-import { getAllProjects, getMyProjects, createProject, updateProject, deleteProject } from '../controllers/project.controller';
+import { getAllProjects, getMyProjects, createProject, updateProject, deleteProject, getPublishedProjects } from '../controllers/project.controller';
 import { authenticateToken } from '../middleware/auth';
 import { requireRole } from '../middleware/role';
 
 const router = Router();
+
+// Public routes
+router.get('/published', getPublishedProjects);
 
 router.use(authenticateToken);
 

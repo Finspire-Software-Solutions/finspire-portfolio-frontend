@@ -1,6 +1,7 @@
 import { Component, OnInit, AfterViewInit, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 import { WorksService } from 'src/app/services/works.service';
+import { ReviewService } from 'src/app/services/review.service';
 import { gsap } from 'gsap';
 
 @Component({
@@ -70,26 +71,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
   ];
 
   // Testimonials
-  testimonials = [
-    {
-      quote: "Finspire transformed our legacy system into a high-performance SaaS platform. Their engineering standard is absolute top-tier.",
-      author: "Sarah Jenkins",
-      role: "CTO, CloudScale Inc",
-      logo: "CloudScale"
-    },
-    {
-      quote: "The team delivered our API ecosystem 3 weeks ahead of schedule. The code quality, performance, and documentation were pristine.",
-      author: "Marcus Thorne",
-      role: "VP of Engineering, Apex Systems",
-      logo: "Apex Systems"
-    },
-    {
-      quote: "Exceptional UI/UX and flawless cloud migration. Finspire is our go-to partner for advanced, mission-critical digital engineering.",
-      author: "Elena Rostova",
-      role: "Founder, Bloom Digital",
-      logo: "Bloom Digital"
-    }
-  ];
+  testimonials: any[] = [];
   activeTestimonial = 0;
 
   // About section stats
@@ -107,9 +89,44 @@ export class HomeComponent implements OnInit, AfterViewInit {
   private radius = 200;
   hoveredService: any = null;
 
-  constructor(private router: Router, private worksService: WorksService) { }
+  constructor(
+    private router: Router,
+    private worksService: WorksService,
+    private reviewService: ReviewService
+  ) { }
 
   ngOnInit(): void {
+    // Default previous reviews
+    const defaultReviews = [
+      {
+        quote: "Finspire transformed our legacy system into a high-performance SaaS platform. Their engineering standard is absolute top-tier.",
+        author: "Sarah Jenkins",
+        role: "CTO, CloudScale Inc",
+        logo: "CloudScale"
+      },
+      {
+        quote: "The team delivered our API ecosystem 3 weeks ahead of schedule. The code quality, performance, and documentation were pristine.",
+        author: "Marcus Thorne",
+        role: "VP of Engineering, Apex Systems",
+        logo: "Apex Systems"
+      },
+      {
+        quote: "Exceptional UI/UX and flawless cloud migration. Finspire is our go-to partner for advanced, mission-critical digital engineering.",
+        author: "Elena Rostova",
+        role: "Founder, Bloom Digital",
+        logo: "Bloom Digital"
+      }
+    ];
+
+    // Get dynamically published reviews from admin
+    const publishedReviews = this.reviewService.getPublishedReviews();
+
+    // Merge them together (filter out duplicates if any match exactly by quote)
+    const dynamicQuotes = new Set(publishedReviews.map(r => r.quote));
+    const uniqueDefaults = defaultReviews.filter(r => !dynamicQuotes.has(r.quote));
+
+    this.testimonials = [...uniqueDefaults, ...publishedReviews];
+
     this.loadRecentWorks();
     this.startMetricsAnimation();
     this.startAboutStatsAnimation();

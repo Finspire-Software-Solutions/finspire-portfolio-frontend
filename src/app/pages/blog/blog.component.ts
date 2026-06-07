@@ -2,6 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { BlogService } from '../../services/blog.service';
 import { ToastService } from '../../shared/toast/toast.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Title, Meta } from '@angular/platform-browser';
 interface Bubble {
   id: number;
   size: number;
@@ -26,6 +27,8 @@ interface BlogPost {
   facebookLink?: string;
   linkedinLink?: string;
   githubLink?: string;
+  metaTitle?: string;
+  metaDescription?: string;
 }
 @Component({
   selector: 'app-blog',
@@ -55,9 +58,14 @@ export class BlogComponent implements OnInit {
   showPostModal = false;
   activePost: BlogPost | null = null;
 
-  constructor(private blogService: BlogService, private toast: ToastService, private route: ActivatedRoute, private router: Router) {
-    // this.load();
-  }
+  constructor(
+    private blogService: BlogService, 
+    private toast: ToastService, 
+    private route: ActivatedRoute, 
+    private router: Router,
+    private titleService: Title,
+    private metaService: Meta
+  ) {}
 
   ngOnInit(): void {
     // this.load();
@@ -154,18 +162,26 @@ export class BlogComponent implements OnInit {
     this.updateDisplayedBlogs();
 
     this.blogService.getPublicBlogs().subscribe((dynamicBlogs: any[]) => {
-      const mappedDynamic = dynamicBlogs.map(b => ({
-        id: b.id,
-        slug: b.id.toString(), // Dummy slug
-        title: b.title,
-        excerpt: b.content.substring(0, 100) + '...',
-        content: b.content,
-        coverImage: 'assets/default-blog.png',
-        author: b.author?.name || 'Admin',
-        createdDate: b.createdAt || new Date().toISOString(),
-        tags: [],
-        category: 'Updates'
-      }));
+      const mappedDynamic = dynamicBlogs.map(b => {
+        // Strip HTML tags for fallback excerpt
+        const plainTextContent = b.content ? b.content.replace(/<[^>]*>/g, '') : '';
+        
+        return {
+          id: b.id,
+          slug: b.slug || b.id.toString(),
+          title: b.title,
+          excerpt: b.description || (plainTextContent.substring(0, 100) + '...'),
+          content: b.content,
+          coverImage: b.coverImage || null, // No fallback, only show uploaded image
+          author: b.author?.name || 'Admin',
+          createdDate: b.createdAt || new Date().toISOString(),
+          tags: b.category ? [b.category.toLowerCase()] : [],
+          category: b.category || 'Updates',
+          metaTitle: b.metaTitle,
+          metaDescription: b.metaDescription,
+          linkedinLink: b.linkedinLink
+        };
+      });
       // Append any new blogs from the backend if it works
       this.blogs = [...this.hardcodedBlogs, ...mappedDynamic];
       this.extractTags();
@@ -211,6 +227,15 @@ export class BlogComponent implements OnInit {
       queryParamsHandling: 'preserve'
     });
 
+    // Update SEO Metadata dynamically
+    const title = blog.metaTitle || blog.title;
+    this.titleService.setTitle(`${title} | Finspire`);
+    
+    const desc = blog.metaDescription || blog.excerpt || '';
+    if (desc) {
+      this.metaService.updateTag({ name: 'description', content: desc });
+    }
+
     // Scroll to top
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -219,6 +244,10 @@ export class BlogComponent implements OnInit {
     this.featuredBlog = null;
     this.updateDisplayedBlogs();
     this.router.navigate(['/blog'], { replaceUrl: true });
+    
+    // Reset SEO Metadata
+    this.titleService.setTitle('Blogs | Finspire');
+    this.metaService.updateTag({ name: 'description', content: 'Insights, updates, and stories from our team.' });
   }
 
   updateDisplayedBlogs(): void {
